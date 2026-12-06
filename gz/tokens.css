@@ -1,7 +1,7 @@
 /* Grado Zero v4 — token del sistema (da tokens.json, 06/12/2026). Due valori, un peso, una misura, un filetto. */
-/* Nimbus Sans: metriche verticali ridefinite (86/14) perché le maiuscole stiano al centro della riga. Xanh Mono è già centrato. */
-@font-face{font-family:"Nimbus Sans";src:url("../fonts/gz/NimbusSans-Regular.woff2") format("woff2");ascent-override:86%;descent-override:14%;line-gap-override:0%;font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"Nimbus Sans";src:url("../fonts/gz/NimbusSans-Italic.woff2") format("woff2");ascent-override:86%;descent-override:14%;line-gap-override:0%;font-weight:400;font-style:italic;font-display:swap}
+/* Nimbus Sans: metriche verticali ridefinite (95/22, come Voce locale) perché le maiuscole stiano al centro della riga. Xanh Mono è già centrato. */
+@font-face{font-family:"Nimbus Sans";src:url("../fonts/gz/NimbusSans-Regular.woff2") format("woff2");ascent-override:95%;descent-override:22%;line-gap-override:0%;font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Nimbus Sans";src:url("../fonts/gz/NimbusSans-Italic.woff2") format("woff2");ascent-override:95%;descent-override:22%;line-gap-override:0%;font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:"Xanh Mono";src:url("../fonts/gz/XanhMono-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Xanh Mono";src:url("../fonts/gz/XanhMono-Italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
 :root{color-scheme:light;
