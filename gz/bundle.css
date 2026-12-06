@@ -1,0 +1,295 @@
+/* Grado Zero — foglio di stile dei componenti (v4).
+   Dipende da tokens.css: ogni valore è una custom property, nessun colore letterale.
+   Una misura di testo (--fs, 13px su desktop), un peso (400), una riga (22px + filetto), filetti da 1px.
+   Niente testo grigio: nessuna opacità sul testo, mai. Si inverte solo al passaggio e alla pressione.
+   Le classi is-hover / is-focus / is-active servono solo alla documentazione. */
+
+
+/* --- Base --- */
+/* La misura unica scala con il dispositivo: 13/22 con il mouse, 16/28 su touch, 14/24 sugli schermi molto larghi.
+   Tutto il resto (righe, controlli, pallini no) si misura su --row. */
+:root { --fs: 13px; }
+@media (min-width: 1800px) and (pointer: fine) { :root { --fs: 14px; --row: 24px; --control-height: 26px; } }
+@media (pointer: coarse) { :root { --fs: 16px; --row: 28px; --control-height: 30px; --bar-height: 36px; } }
+.gz, .gz * { box-sizing: border-box; min-width: 0; font-weight: 400; }
+.gz { font: 400 var(--fs)/var(--row) var(--font-sans); letter-spacing: 0; color: var(--ink); background: var(--surface); -webkit-font-smoothing: antialiased; }
+.gz :is(h1, h2, h3, h4, p, ul, ol, dl, dd, figure) { margin: 0; font: inherit; }
+.gz :is(button, input, select, textarea) { font: inherit; color: inherit; line-height: inherit; letter-spacing: 0; }
+/* Niente barre di scorrimento: gli elenchi scorrono e basta. */
+html, .gz, .gz * { scrollbar-width: none; }
+html::-webkit-scrollbar, .gz ::-webkit-scrollbar, .gz::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.gz ::placeholder { color: var(--ink); opacity: 1; font-style: italic; }
+.gz-mono { font-family: var(--font-mono); } /* Xanh Mono: stessa misura, solo dove l'applicazione lo chiede */
+.gz-italic { font-style: italic; }
+.gz-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gz-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.gz-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+
+/* Titoli e schede in maiuscolo: testata dei pannelli e delle colonne, intestazioni di tabella, schede, ModeSwitch. */
+.gz-title, .gz-pane__head, .gz-grid__title, .gz-table caption, .gz-tab, .gz-mode, .gz-rowhead { text-transform: uppercase; }
+/* Le intestazioni di colonna di una tabella no: testo normale in corsivo. */
+.gz-table thead th { font-style: italic; text-transform: none; }
+
+
+/* --- Button --- */
+/* Un solo bottone: cella con filetto, fondo surface; al passaggio e alla pressione si inverte. */
+.gz-btn {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  height: var(--control-height); padding: 0 var(--pad);
+  background: var(--surface); color: var(--ink);
+  border: var(--border-hairline) solid var(--line); border-radius: 0;
+  font: inherit; white-space: nowrap; cursor: pointer;
+}
+.gz-btn:hover:not([disabled]), .gz-btn.is-hover,
+.gz-btn:active:not([disabled]), .gz-btn.is-active,
+.gz-btn[aria-pressed="true"] { background: var(--surface-inverse); color: var(--ink-inverse); }
+.gz-btn:focus { outline: none; }
+.gz-btn:focus-visible, .gz-btn.is-focus { outline: var(--border-hairline) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+/* Un'azione che ora non si può fare sparisce, ma tiene il suo posto. */
+.gz-btn[disabled] { visibility: hidden; }
+.gz-btn[aria-busy="true"] { cursor: progress; }
+.gz-btn--icon { justify-content: center; width: var(--control-height); padding: 0; }
+.gz-icon { width: 12px; height: 12px; flex: none; display: block; }
+
+
+/* --- Pannello (Card) --- */
+/* Un riquadro a filetto: una riga di testata, il contenuto, una o più righe di piede fatte di bottoni-cella. */
+.gz-pane { display: flex; flex-direction: column; min-height: 0; overflow: hidden; border: var(--border-hairline) solid var(--line); background: var(--surface); }
+.gz-pane + .gz-pane { border-left: 0; }
+.gz-pane__head { flex: none; display: flex; align-items: center; gap: var(--pad); height: calc(var(--row) + 1px); padding: 0 var(--pad); border-bottom: var(--border-hairline) solid var(--line); white-space: nowrap; overflow: hidden; }
+.gz-pane__head > :last-child:not(:first-child) { margin-left: auto; }
+.gz-pane__body { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.gz-pane__text { padding: 0 var(--pad) var(--row); }
+.gz-pane__foot { flex: none; display: flex; border-top: var(--border-hairline) solid var(--line); }
+.gz-pane__foot + .gz-pane__foot { border-top-width: var(--border-hairline); }
+.gz-pane__foot > * { flex: 1 1 0; height: var(--row); padding: 0 var(--pad); display: flex; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gz-pane__foot > * + * { border-left: var(--border-hairline) solid var(--line); }
+.gz-cellbtn { border: 0; border-radius: 0; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.gz-cellbtn:hover:not([disabled]), .gz-cellbtn.is-hover, .gz-cellbtn:active:not([disabled]), .gz-cellbtn.is-active { background: var(--surface-inverse); color: var(--ink-inverse); }
+.gz-cellbtn:focus { outline: none; }
+.gz-cellbtn:focus-visible, .gz-cellbtn.is-focus { outline: var(--border-hairline) solid var(--focus-ring); outline-offset: -3px; }
+.gz-cellbtn[disabled] { visibility: hidden; }
+.gz-cellbtn svg, .gz-btn svg { width: 12px; height: 12px; flex: none; display: block; }
+.gz-pane--link { cursor: pointer; color: inherit; text-decoration: none; }
+.gz-pane--link:hover { background: var(--surface-inverse); color: var(--ink-inverse); }
+.gz-pane--link:hover .gz-pane__head, .gz-pane--link:hover .gz-pane__foot { border-color: var(--ink-inverse); }
+.gz-pane--link:focus-visible { outline: var(--border-hairline) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.gz-panes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 0; }
+
+
+/* --- Riga parametro (Input, Select, Fader, Flag in fila) --- */
+/* Nome, controllo, valore sulla stessa riga, alta 22px con il filetto sotto. */
+.gz-row, .gz-fader { position: relative; display: grid; grid-template-columns: var(--label-width) minmax(0, 1fr) auto; align-items: center; gap: var(--pad); height: calc(var(--row) + 1px); padding: 0 var(--pad); border-bottom: var(--border-hairline) solid transparent; white-space: nowrap; }
+.gz-row__label { overflow: hidden; text-overflow: ellipsis; }
+.gz-row__value { text-align: right; font-variant-numeric: tabular-nums; }
+.gz-row > :is(input[type="text"], input[type="email"], input[type="search"], input[type="number"], select, .gz-select) { grid-column: 2 / 4; }
+.gz-row > .gz-flag { grid-column: 3; justify-self: end; }
+.gz-row input:not([type="range"]):not([type="checkbox"]):not([type="radio"]) { width: 100%; height: var(--row); padding: 0; border: 0; background: transparent; outline: 0; }
+.gz-row:focus-within:not(.gz-fader) { outline: var(--border-hairline) solid var(--focus-ring); outline-offset: -3px; }
+.gz-row[aria-invalid="true"], .gz-row.is-error { outline: var(--border-hairline) solid var(--line); outline-offset: -3px; }
+.gz-row.is-off { cursor: default; }
+.gz-row.is-off > :not(.gz-row__label) { font-style: italic; }
+.gz-rows--boxed { border: var(--border-hairline) solid var(--line); }
+.gz-rows--boxed > :is(.gz-row, .gz-fader) { border-bottom-color: var(--line); }
+.gz-rows--boxed > .gz-row:last-child { border-bottom: 0; height: var(--row); }
+.gz-rowhead { height: calc(var(--row) + 1px); padding: 0 var(--pad); font-style: italic; }
+
+
+/* Divisori: solo dove servono. Le righe sono rigate dentro un menu (il corpo di un pannello)
+   o dove lo chiedi con .gz-ruled; altrove tengono il passo della riga ma non mostrano il filetto. */
+.gz-pane__body > :is(.gz-row, .gz-fader, .gz-check, .gz-radio),
+.gz-pane__body .gz-table :is(th, td),
+.gz-ruled > :is(.gz-row, .gz-fader, .gz-check, .gz-radio, .gz-rowhead),
+.gz-ruled .gz-table :is(th, td),
+.gz-table.gz-ruled :is(th, td) { border-bottom-color: var(--line); }
+.gz-ruled { border-top: var(--border-hairline) solid var(--line); }
+.gz-pane__body .gz-ruled, .gz-pane .gz-ruled { border-top: 0; }
+.gz-rows--boxed { border-top: var(--border-hairline) solid var(--line); }
+.gz .gz-empty, .gz-empty { padding: 0 var(--pad); font-style: italic; }
+
+
+/* --- Input --- */
+/* Campo isolato: cella a filetto alta 24px. In un pannello si usa la riga parametro. */
+.gz-input { width: 100%; height: var(--control-height); padding: 0 var(--pad); background: var(--surface); color: var(--ink); border: var(--border-hairline) solid var(--line); border-radius: 0; font: inherit; }
+.gz-input:focus { outline: none; }
+.gz-input:focus-visible, .gz-input.is-focus { outline: var(--border-hairline) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.gz-input[aria-invalid="true"] { outline: var(--border-hairline) solid var(--line); outline-offset: -3px; }
+.gz-input[disabled], .gz-input[readonly] { border-style: dotted; font-style: italic; cursor: default; }
+textarea.gz-input { height: auto; min-height: calc(var(--row) * 3 + 2px); padding: 0 var(--pad); resize: none; }
+/* Area di testo libero dell'applicazione, in Xanh Mono. La misura resta quella unica finché l'applicazione non ne definisce un'altra con --gz-free-size. */
+.gz-free { display: block; width: 100%; height: 100%; padding: 0; border: 0; outline: 0; resize: none; background: transparent; color: var(--ink); font-family: var(--font-mono); font-size: var(--gz-free-size, var(--fs)); line-height: var(--gz-free-line, var(--row)); }
+.gz-field { display: flex; flex-direction: column; }
+.gz-field__msg { padding: 0 var(--pad); }
+
+
+/* --- Select --- */
+.gz-select { position: relative; display: block; }
+.gz-select select { width: 100%; height: var(--row); padding: 0 calc(var(--pad) + 12px) 0 0; border: 0; border-radius: 0; background: transparent; color: var(--ink); -webkit-appearance: none; appearance: none; cursor: pointer; text-overflow: ellipsis; }
+.gz-select select:focus { outline: none; }
+.gz-select select option { background: var(--surface); color: var(--ink); }
+.gz-select::after { content: "▾"; position: absolute; right: 0; top: 0; line-height: var(--row); pointer-events: none; }
+.gz-select--boxed select { height: var(--control-height); padding-left: var(--pad); border: var(--border-hairline) solid var(--line); background: var(--surface); }
+.gz-select--boxed::after { right: var(--pad); line-height: var(--control-height); }
+.gz-select--boxed select:focus-visible { outline: var(--border-hairline) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.gz-select select[disabled] { cursor: default; font-style: italic; }
+.gz-select:has(select[disabled])::after { visibility: hidden; }
+
+
+/* --- Flag, Checkbox, Radio --- */
+/* Pallino da 10px: pieno acceso, vuoto spento, mezzo misto. Il quadrato è la checkbox. */
+.gz-flag, .gz-check input, .gz-radio input {
+  flex: none; width: var(--dot); height: var(--dot); margin: 0; padding: 0;
+  border: var(--border-hairline) solid var(--line); border-radius: var(--radius-dot);
+  background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer;
+}
+.gz-flag--square, .gz-check input { border-radius: 0; }
+.gz-flag[aria-pressed="true"], .gz-check input:checked, .gz-radio input:checked { background: var(--ink); }
+.gz-flag[aria-pressed="mixed"], .gz-check input:indeterminate { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
+.gz-flag:focus, .gz-check input:focus, .gz-radio input:focus { outline: none; }
+.gz-flag:focus-visible, .gz-flag.is-focus, .gz-check input:focus-visible, .gz-check input.is-focus, .gz-radio input:focus-visible, .gz-radio input.is-focus { outline: var(--border-hairline) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.gz-flag[disabled], .gz-check input[disabled], .gz-radio input[disabled] { border-style: dotted; cursor: default; }
+.gz-check, .gz-radio { display: flex; align-items: center; gap: var(--space-2); height: calc(var(--row) + 1px); padding: 0 var(--pad); border-bottom: var(--border-hairline) solid transparent; cursor: pointer; white-space: nowrap; }
+.gz-check:has(input[disabled]), .gz-radio:has(input[disabled]) { font-style: italic; cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes gz-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  .gz-flag.is-live[aria-pressed="true"], .gz-breathe { animation: gz-breathe 2s ease-in-out infinite; }
+}
+
+
+/* --- Fader (anche lo Slider) --- */
+/* Nome, area del cursore, valore. Il cursore è un rettangolo pieno largo 3px alto quanto la riga. */
+.gz-fader { grid-template-columns: var(--label-width) minmax(16px, 1fr) 8ch; }
+.gz-fader__rail { position: relative; align-self: stretch; }
+.gz-fader input[type="range"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: ew-resize; }
+.gz-fader input[type="range"]:focus { outline: none; }
+.gz-fader input[type="range"]:focus-visible, .gz-fader input[type="range"].is-focus { outline: var(--border-hairline) solid var(--focus-ring); outline-offset: 0; }
+.gz-fader input[type="range"]::-webkit-slider-runnable-track { height: 100%; background: transparent; }
+.gz-fader input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: var(--fader-cursor); height: var(--row); background: var(--ink); border: 0; border-radius: 0; }
+.gz-fader input[type="range"]::-moz-range-track { height: 100%; background: transparent; }
+.gz-fader input[type="range"]::-moz-range-thumb { width: var(--fader-cursor); height: var(--row); background: var(--ink); border: 0; border-radius: 0; }
+/* Intervallo: due cursori sulla stessa area, ciascuno trascinabile. */
+.gz-fader--range input[type="range"] { pointer-events: none; }
+.gz-fader--range input[type="range"]::-webkit-slider-thumb { pointer-events: auto; }
+.gz-fader--range input[type="range"]::-moz-range-thumb { pointer-events: auto; }
+/* Non disponibile: niente cursore, valore «—» in corsivo. */
+.gz-fader.is-off input[type="range"] { visibility: hidden; }
+.gz-fader.is-hot { outline: var(--border-hairline) solid var(--ink); outline-offset: -3px; }
+
+
+/* --- Table --- */
+.gz-table { width: 100%; border-collapse: collapse; font: inherit; }
+.gz-table caption { text-align: left; height: calc(var(--row) + 1px); padding: 0 var(--pad); }
+.gz-table :is(th, td) { height: calc(var(--row) + 1px); padding: 0 var(--pad); border-bottom: var(--border-hairline) solid transparent; text-align: left; font: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.gz-table .gz-num { text-align: right; }
+.gz-table tbody tr { cursor: default; }
+.gz-table tbody tr:hover td { outline: var(--border-hairline) solid var(--line); outline-offset: -3px; }
+.gz-table tbody tr[aria-selected="true"] td { background: var(--surface-inverse); color: var(--ink-inverse); outline: none; }
+.gz-table__sort { text-transform: inherit; display: inline-flex; gap: var(--space-1); padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.gz-table__sort:focus-visible { outline: var(--border-hairline) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+
+
+/* --- Tabs --- */
+/* Le schede stanno in fila come parole; quella attiva è sottolineata. Nessun pieno, nessun riquadro. */
+.gz-tabs { display: flex; gap: var(--space-4); height: calc(var(--row) + 1px); padding: 0 var(--pad); align-items: center; }
+.gz-tab { height: var(--row); padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; white-space: nowrap; text-decoration: none; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.gz-tab:hover, .gz-tab.is-hover, .gz-tab[aria-selected="true"] { text-decoration-line: underline; }
+.gz-tab:focus { outline: none; }
+.gz-tab:focus-visible, .gz-tab.is-focus { outline: var(--border-hairline) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.gz-tab[disabled] { font-style: italic; cursor: default; text-decoration: none; }
+.gz-tabpanel { padding: 0 var(--pad); }
+.gz-tabpanel[hidden] { display: none; }
+
+
+/* --- ModeSwitch (la scheda a parola sola) --- */
+/* Una parola che a ogni clic passa alla vista successiva, come SAVE/CONVERT in MediaSaver. */
+.gz-mode { margin: 0; padding: 0 var(--pad); height: var(--row); background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.gz-mode:hover, .gz-mode.is-hover, .gz-mode:active { background: var(--surface-inverse); color: var(--ink-inverse); }
+.gz-mode:focus { outline: none; }
+.gz-mode:focus-visible, .gz-mode.is-focus { outline: var(--border-hairline) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+
+
+/* --- Modal --- */
+/* Un riquadro solo, senza divisori: testo, poi i bottoni in fila. Dietro, la pagina coperta da surface pieno: niente velo grigio. */
+.gz-scrim[hidden] { display: none; }
+.gz-scrim { position: fixed; inset: 0; z-index: 99; display: flex; align-items: center; justify-content: center; background: var(--overlay); }
+.gz-scrim--inline { position: relative; inset: auto; min-height: 100%; padding: var(--space-4); }
+.gz-modal { width: min(360px, 90vw); display: flex; flex-direction: column; gap: 0; padding: var(--pad); background: var(--surface); color: var(--ink); border: var(--border-hairline) solid var(--line); }
+.gz-modal__acts { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--pad); }
+.gz-modal :focus { outline: none; }
+.gz-modal :focus-visible { outline: var(--border-hairline) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+dialog.gz-modal { margin: auto; }
+dialog.gz-modal::backdrop { background: var(--overlay); }
+
+
+/* --- CellGrid --- */
+/* Ogni cella è chiusa su quattro lati; le colonne affiancate si sovrappongono di 1px. */
+.gz-grid-area { container-type: inline-size; }
+.gz-grid { display: grid; grid-template-columns: repeat(var(--gz-grid-cols, 4), minmax(0, 1fr)); }
+.gz-grid__col { min-width: 0; }
+@container (min-width: 641px) { .gz-grid__col + .gz-grid__col { margin-left: calc(-1 * var(--border-hairline)); } }
+@container (max-width: 640px) {
+  .gz-grid { grid-template-columns: minmax(0, 1fr); }
+  .gz-grid__col + .gz-grid__col .gz-grid__head { border-top: 0; }
+}
+.gz-grid__head, .gz-grid .gz-cell, .gz-grid .gz-fader { border: var(--border-hairline) solid var(--line); border-top: 0; }
+.gz-grid .gz-fader { height: calc(var(--row) + 1px); grid-template-columns: 8ch minmax(16px, 1fr) 7ch; }
+.gz-grid__head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); height: calc(var(--row) + 1px); padding: 0 var(--pad); border-top: var(--border-hairline) solid var(--line); }
+.gz-grid__title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gz-grid__aside { font-style: italic; font-variant-numeric: tabular-nums; }
+.gz-grid__head .gz-cellbtn { position: absolute; top: 0; right: 0; height: 100%; padding: 0 var(--pad); visibility: hidden; border-left: var(--border-hairline) solid var(--line); }
+.gz-grid__head:hover .gz-cellbtn, .gz-grid__head:focus-within .gz-cellbtn { visibility: visible; }
+.gz-cell { position: relative; background: var(--surface); }
+.gz-cell__main { display: flex; align-items: center; gap: var(--space-1); width: 100%; height: var(--row); padding: 0 var(--pad); background: none; border: 0; color: inherit; font: inherit; text-align: left; white-space: nowrap; cursor: pointer; }
+.gz-cell__main[aria-disabled="true"] { cursor: default; }
+.gz-cell__main:focus { outline: none; }
+.gz-cell__main:focus-visible, .gz-cell.is-focus .gz-cell__main { outline: var(--border-hairline) solid var(--focus-ring); outline-offset: -3px; }
+.gz-cell:hover .gz-cell__main:not([aria-disabled="true"]), .gz-cell.is-hover .gz-cell__main { outline: var(--border-hairline) solid var(--line); outline-offset: -3px; }
+.gz-cell__n { flex: none; width: 2ch; font-variant-numeric: tabular-nums; }
+.gz-cell__name { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.gz-cell__meta { flex: 0 1000 auto; overflow: hidden; text-overflow: ellipsis; font-style: italic; }
+.gz-cell__hint { display: none; }
+.gz-cell.is-empty .gz-cell__name { font-style: italic; }
+.gz-cell.is-empty:hover .gz-cell__hint, .gz-cell.is-empty.is-hover .gz-cell__hint { display: inline; }
+.gz-cell__acts { position: absolute; top: 0; right: 0; bottom: 0; display: flex; background: var(--surface); visibility: hidden; }
+.gz-cell__acts .gz-cellbtn { height: 100%; padding: 0 var(--pad); border-left: var(--border-hairline) solid var(--line); }
+.gz-cell:hover .gz-cell__acts, .gz-cell.is-hover .gz-cell__acts, .gz-cell:focus-within .gz-cell__acts { visibility: visible; }
+@media (hover: none) { .gz-cell__acts { visibility: visible; } }
+.gz-cell.is-over .gz-cell__main { background: var(--surface-inverse); color: var(--ink-inverse); outline: none; }
+.gz-cell.is-over .gz-cell__acts { visibility: hidden; }
+
+
+/* --- Barra, Notice, ThemeToggle --- */
+.gz-bar { display: flex; align-items: center; gap: var(--space-4); height: var(--bar-height); padding: 0 var(--space-3); white-space: nowrap; overflow: hidden; }
+.gz-bar__fill { flex: 1; }
+.gz-dot { display: inline-block; width: var(--dot); height: var(--dot); border: var(--border-hairline) solid var(--ink); border-radius: var(--radius-dot); background: var(--ink); vertical-align: -1px; }
+.gz-dot--off { background: transparent; }
+.gz-bar .gz-dot { margin-right: var(--space-2); }
+.gz-theme { display: inline-flex; align-items: center; justify-content: center; width: var(--row); height: var(--row); padding: 0; background: none; border: 0; cursor: pointer; }
+.gz-theme .gz-dot { margin: 0; }
+.gz-theme:active .gz-dot { background: transparent; }
+.gz-theme:focus { outline: none; }
+.gz-theme:focus-visible, .gz-theme.is-focus { outline: var(--border-hairline) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.gz-notice { flex: 1; text-align: center; overflow: hidden; text-overflow: ellipsis; opacity: 0; }
+.gz-notice.is-on { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .gz-notice { transition: opacity 80ms ease-out; }
+  .gz-notice.is-on { transition-duration: 120ms; }
+}
+
+
+/* --- Timeline --- */
+.gz-timeline { border: var(--border-hairline) solid var(--line); }
+.gz-timeline__graph { display: block; width: 100%; height: 140px; }
+.gz-timeline__graph * { vector-effect: non-scaling-stroke; }
+.gz-timeline__graph text { font: 400 var(--fs) var(--font-sans); }
+.gz-timeline__bar { display: flex; align-items: center; height: var(--row); border-top: var(--border-hairline) solid var(--line); }
+.gz-timeline__bar > * { height: 100%; display: flex; align-items: center; padding: 0 var(--pad); }
+.gz-timeline__bar > * + * { border-left: var(--border-hairline) solid var(--line); }
+.gz-timeline__bar .gz-timeline__fill { flex: 1; }
+.gz-timeline__slots { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); border-top: var(--border-hairline) solid var(--line); font-variant-numeric: tabular-nums; }
+.gz-timeline__slots > * { height: var(--row); display: flex; align-items: center; justify-content: center; font-style: italic; }
+.gz-timeline__slots > * + * { border-left: var(--border-hairline) solid var(--line); }
+.gz-timeline__slots .has-take { font-style: normal; }
+.gz-timeline__slots .is-on { background: var(--surface-inverse); color: var(--ink-inverse); font-style: normal; }

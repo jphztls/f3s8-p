@@ -1,0 +1,13 @@
+/* Grado Zero v4 — token del sistema (da tokens.json, 06/12/2026). Due valori, un peso, una misura, un filetto. */
+@font-face{font-family:"Nimbus Sans";src:url("../fonts/gz/NimbusSans-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Nimbus Sans";src:url("../fonts/gz/NimbusSans-Italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Xanh Mono";src:url("../fonts/gz/XanhMono-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Xanh Mono";src:url("../fonts/gz/XanhMono-Italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+:root{color-scheme:light;
+--surface:#ffffff;--ink:#000000;--on-ink:#ffffff;
+--line:var(--ink);--focus-ring:var(--ink);--surface-inverse:var(--ink);--ink-inverse:var(--on-ink);--overlay:var(--surface);
+--font-sans:"Nimbus Sans","Helvetica Neue",Helvetica,Arial,sans-serif;--font-mono:"Xanh Mono",Menlo,Consolas,monospace;
+--space-1:4px;--space-2:6px;--space-3:14px;--space-4:24px;
+--radius-none:0;--radius-dot:50%;--border-hairline:1px;
+--row:22px;--control-height:24px;--pad:6px;--bar-height:30px;--dot:10px;--fader-cursor:3px;--focus-offset:2px;--touch-target:44px;--label-width:160px}
+:root[data-theme="dark"]{color-scheme:dark;--surface:#000000;--ink:#ffffff;--on-ink:#000000}

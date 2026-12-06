@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prova font</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prova font">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" id="themeColor">
+<script>try{var t=localStorage.getItem('provafont-tema');var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;if(d){document.documentElement.setAttribute('data-theme','dark');document.getElementById('themeColor').setAttribute('content','#000000')}}catch(e){}</script>
+<link rel="stylesheet" href="gz/tokens.css">
+<link rel="stylesheet" href="gz/bundle.css">
+<style>
+/* Prova font — Grado Zero v4. Barra in alto, tre pannelli, barra di stato. Una misura di testo (gli esempi dei font sono il contenuto, non l'interfaccia). */
+html,body{height:100%;margin:0;background:var(--surface)}
+body.gz{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+.gz-bar .gz-title{margin:0;white-space:nowrap}
+.gz-bar.gz-status{padding-bottom:env(safe-area-inset-bottom);height:calc(var(--bar-height) + env(safe-area-inset-bottom))}
+.gz-bar > span{white-space:nowrap}
+.gz-bar{flex:none}
+.gz-panes{flex:1 1 0;min-height:0}
+.gz-pane{min-height:0}
+.gz-panes{flex:1 1 auto;min-height:0;display:grid;grid-auto-flow:column;grid-template-columns:clamp(300px,26vw,420px) minmax(0,1fr) clamp(300px,24vw,380px)}
+.gz-pane{--label-width:9.6em}
+.gz-pane__body{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#paneText{order:1}#paneFont{order:2}#paneSet{order:3}
+.gz-pane__head #lName{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:999px){
+  .gz-panes{grid-template-columns:minmax(0,1fr)}
+  .gz-pane{display:none}
+  .gz-pane.is-on{display:flex}
+  .gz-bar .gz-title{display:none}
+  .gz-pane + .gz-pane{border-left:var(--border-hairline) solid var(--line)}
+}
+@media (min-width:1000px){.gz-mode{display:none}}
+.gz-menu{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);width:100%;height:calc(var(--row) + 1px);padding:0 var(--pad);border-bottom:var(--border-hairline) solid var(--line);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+a.gz-cellbtn{color:inherit}
+.gz-menu code{font:inherit;font-family:var(--font-mono);overflow:hidden;text-overflow:ellipsis}
+.gz-menu .gz-cellbtn{height:100%;padding:0 var(--pad);margin-right:calc(-1 * var(--pad));border-left:var(--border-hairline) solid var(--line)}
+.gz-free-wrap{height:calc(var(--row) * 3 + 1px);padding:0 var(--pad);border-bottom:var(--border-hairline) solid var(--line)}
+.gz-free-wrap .gz-free{height:100%;overflow:auto}
+.gz-pane__text{padding-top:var(--row)}
+.gz-pane__text p{margin:0}
+.gz-pane__text p + p{margin-top:var(--row)}
+body.over .gz-drop{background:var(--surface-inverse);color:var(--ink-inverse)}
+.gz-drop{cursor:pointer}
+.gz-drop:focus-within{outline:var(--border-hairline) solid var(--focus-ring);outline-offset:-3px}
+
+/* Testo lungo */
+#lMeta{padding:0 var(--pad)}
+.wf{list-style:none;margin:0;padding:0;border-top:var(--border-hairline) solid var(--line)}
+.wf li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:var(--space-2);padding:var(--space-1) var(--pad);border-bottom:var(--border-hairline) solid var(--line)}
+.wf .g{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wf .empty{font-style:italic;grid-template-columns:1fr;padding:0 var(--pad);height:calc(var(--row) + 1px);align-items:center}
+.para{padding:var(--row) var(--pad) 0}
+.para p{margin:0 0 1em;max-width:68ch;hyphens:auto}
+.glyphs{padding:var(--row) var(--pad) var(--row);word-break:break-all}
+
+/* Elenco dei font */
+.row{border-bottom:var(--border-hairline) solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 160px}
+.rh{display:flex;align-items:stretch;height:calc(var(--row) + 1px)}
+.rh .nm{flex:1 1 auto;display:flex;gap:var(--space-2);align-items:center;white-space:nowrap;overflow:hidden;padding:0 var(--pad)}
+.rh .nm > span{overflow:hidden;text-overflow:ellipsis}
+.rh .nm .meta{flex:0 1 auto;font-style:italic}
+.rh .gz-cellbtn{padding:0 var(--pad);display:flex;align-items:center;white-space:nowrap;border-left:var(--border-hairline) solid var(--line)}
+.rh .nm{border-left:0}
+.rh .gz-cellbtn[aria-pressed="true"]{font-style:italic}
+.row.sel .rh{background:var(--surface-inverse);color:var(--ink-inverse)}
+.row.sel .rh .gz-cellbtn{background:transparent;color:inherit;border-left-color:var(--ink-inverse)}
+.row.sel .rh .gz-cellbtn:hover{background:var(--surface);color:var(--ink)}
+.row.sel .rh :focus-visible{outline-color:var(--ink-inverse)}
+.ln{display:grid;grid-template-columns:5ch minmax(0,1fr);align-items:baseline;gap:var(--space-2);padding:0 var(--pad);cursor:pointer}
+.ln .s{font-style:italic;font-variant-numeric:tabular-nums}
+.tx{white-space:nowrap;overflow:hidden;text-overflow:clip;font-synthesis:none}
+.wrap .tx{white-space:pre-wrap;overflow-wrap:anywhere}
+.row .tx{padding-bottom:2px}
+#more{height:1px}
+.none{padding:0 var(--pad);font-style:italic}
+
+/* A schermo largo: tutti i pannelli insieme; stretto: uno alla volta con il cambio vista. */
+</style>
+</head>
+<body class="gz">
+
+<header class="gz-bar">
+  <h1 class="gz-title">Prova font</h1>
+  <button class="gz-mode" id="mode" aria-label="Cambia vista">Font</button>
+  <span class="gz-notice" id="notice" aria-live="polite"></span>
+  <button class="gz-theme" id="theme" aria-label="Cambia tema"><span class="gz-dot"></span></button>
+</header>
+
+<main class="gz-panes">
+
+  <section class="gz-pane" id="paneText" aria-label="Testo lungo del font scelto">
+    <div class="gz-pane__head"><span id="lName">Nimbus Sans</span></div>
+    <div class="gz-pane__body">
+      <p class="gz-italic" id="lMeta"></p>
+      <div id="lDl"></div>
+      <p class="gz-rowhead">Pesi disponibili</p>
+      <ul class="wf" id="lWeights"></ul>
+      <div class="para" id="lPara">
+        <p>La tipografia è l'arte di dare forma al testo perché si legga senza fatica. Un buon carattere non si fa notare: accompagna l'occhio lungo la riga, tiene il ritmo fra le parole e lascia che il significato arrivi prima della forma.</p>
+        <p>Quando si sceglie un font conviene provarlo nelle condizioni in cui verrà usato davvero. Un titolo a novanta punti mostra il disegno delle curve, le giunzioni, il contrasto fra tratti spessi e sottili; un paragrafo a sedici punti dice invece se il carattere regge la lettura lunga, se le lettere si distinguono bene e se il colore della pagina resta uniforme.</p>
+        <p>Le grottesche come la Helvetica e i suoi sostituti nascono da un'idea di neutralità: forme chiuse, aperture strette, terminali orizzontali. Sono ottime per segnaletica, interfacce e titoli, meno indulgenti nei testi lunghi a corpo piccolo, dove le aperture più ampie di un carattere umanista aiutano a riconoscere le lettere.</p>
+        <p>Controlla sempre gli accenti e i segni che ti servono: àèéìòù, le virgolette «basse» e “alte”, l'apostrofo tipografico, il trattino lungo — e le cifre, tabellari o proporzionali, 0123456789. Un font che ne è privo ti costringerà a mescolare caratteri diversi nella stessa riga.</p>
+        <p>Infine guarda la licenza. Un carattere libero si può usare, incorporare e spesso modificare; uno commerciale va acquistato per il numero di computer, di siti o di copie previsto. Provarlo prima evita di pagare per una famiglia che sulla pagina si comporta diversamente da come sembrava nel campionario.</p>
+      </div>
+      <div class="glyphs" id="lGlyphs">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 àáèéìíòóùú ÀÈÉÌÒÙ çñß æœ «»“”‘’ — – … ¿¡ ?! &amp; @ # % € $ £ ¥ () [] {} / \ * + = &lt; &gt; ° § ¶ ©</div>
+    </div>
+  </section>
+
+  <section class="gz-pane is-on" id="paneFont" aria-label="Elenco dei font">
+    <div class="gz-pane__head"><span>Font</span><span class="gz-italic" id="head-count"></span></div>
+    <div class="gz-pane__body" id="list"><div id="rows"></div><div id="more"></div></div>
+  </section>
+
+  <aside class="gz-pane" id="paneSet" aria-label="Impostazioni">
+    <div class="gz-pane__head"><span>Impostazioni</span></div>
+    <div class="gz-pane__body">
+      <p class="gz-rowhead">Testo da provare</p>
+      <div class="gz-free-wrap"><textarea class="gz-free" id="text" rows="3" aria-label="Testo da provare">Quel vituperabile xenofobo zelante assaggia il whisky ed esclama: alleluja!</textarea></div>
+      <div id="presets">
+        <button class="gz-cellbtn gz-menu" data-t="Quel vituperabile xenofobo zelante assaggia il whisky ed esclama: alleluja!">Pangramma</button>
+        <button class="gz-cellbtn gz-menu" data-t="ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz">Alfabeto</button>
+        <button class="gz-cellbtn gz-menu" data-t="0123456789 € 1.234,56 · 12:45 · 3/4">Cifre</button>
+        <button class="gz-cellbtn gz-menu" data-t="àèéìòù ÀÈÉÌÒÙ «Perché sì» — l'altro">Accenti</button>
+        <button class="gz-cellbtn gz-menu" data-t="Hamburgefonstiv">Hamburgefonstiv</button>
+      </div>
+
+      <p class="gz-rowhead">Misure</p>
+      <div class="gz-fader" data-k="size"><span class="gz-row__label">Corpo massimo</span><div class="gz-fader__rail"><input type="range" min="8" max="200" step="1" aria-label="Corpo massimo"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-k="count"><span class="gz-row__label">Quante misure</span><div class="gz-fader__rail"><input type="range" min="1" max="8" step="1" aria-label="Quante misure"></div><span class="gz-row__value"></span></div>
+      <label class="gz-row"><span class="gz-row__label">Passo</span><span class="gz-select"><select id="ratio"><option value="1.125">1,125 · seconda maggiore</option><option value="1.25">1,25 · terza maggiore</option><option value="1.333">1,333 · quarta giusta</option><option value="1.5" selected>1,5 · quinta giusta</option><option value="1.618">1,618 · sezione aurea</option><option value="2">2 · ottava</option></select></span></label>
+      <p class="gz-row gz-italic" id="sizesOut"></p>
+
+      <p class="gz-rowhead">Stile</p>
+      <label class="gz-row"><span class="gz-row__label">Peso</span><span class="gz-select"><select id="weight"><option value="100">100 · Thin</option><option value="200">200 · ExtraLight</option><option value="300">300 · Light</option><option value="400" selected>400 · Regular</option><option value="500">500 · Medium</option><option value="600">600 · SemiBold</option><option value="700">700 · Bold</option><option value="800">800 · ExtraBold</option><option value="900">900 · Black</option></select></span></label>
+      <p class="gz-row gz-italic">Se il font non ha quel peso, uso il più vicino</p>
+      <label class="gz-check"><input type="checkbox" id="italic">Corsivo</label>
+      <label class="gz-check"><input type="checkbox" id="wrap">Testo a capo</label>
+      <label class="gz-check"><input type="checkbox" id="snap">Bitmap a multipli della griglia</label>
+      <div class="gz-fader" data-k="lh"><span class="gz-row__label">Interlinea</span><div class="gz-fader__rail"><input type="range" min="0.8" max="2" step="0.05" aria-label="Interlinea"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-k="ls"><span class="gz-row__label">Spaziatura</span><div class="gz-fader__rail"><input type="range" min="-0.1" max="0.3" step="0.005" aria-label="Spaziatura lettere"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-k="long"><span class="gz-row__label">Corpo testo lungo</span><div class="gz-fader__rail"><input type="range" min="10" max="32" step="1" aria-label="Corpo del testo lungo"></div><span class="gz-row__value"></span></div>
+
+      <p class="gz-rowhead">Filtri</p>
+      <label class="gz-row"><span class="gz-row__label">Cerca</span><input type="search" id="q" placeholder="Nome del font" autocomplete="off"></label>
+      <label class="gz-row"><span class="gz-row__label">Mostra</span><span class="gz-select"><select id="cat"><option value="">Tutti</option><option value="b">Bitmap e pixel</option><option value="u8">Per display (u8g2: ESP32, Arduino)</option><option value="x11">Bitmap X11 e terminale</option><option value="urw">URW base35 (Nimbus)</option><option value="fs">Fontsource (fuori da Google)</option><option value="s">Sans serif</option><option value="r">Serif</option><option value="d">Display</option><option value="h">Scrittura</option><option value="m">Monospazio</option><option value="u">I tuoi file</option><option value="fav">Segnati</option></select></span></label>
+      <label class="gz-check"><input type="checkbox" id="onlyVar">Solo font variabili</label>
+      <label class="gz-check"><input type="checkbox" id="onlyWeight">Solo chi ha il peso scelto</label>
+
+      <p class="gz-rowhead">I tuoi font</p>
+      <label class="gz-menu gz-drop" id="drop"><input type="file" id="file" accept=".otf,.ttf,.woff,.woff2" multiple class="gz-sr"><span>Trascina qui i tuoi font</span><span class="gz-italic">.otf .ttf .woff .woff2</span></label>
+      <div class="gz-pane__text gz-italic">
+        <p>Restano nel tuo browser, anche le versioni di prova.</p>
+        <p>Google Fonts: tutte le famiglie con caratteri latini, licenze libere (OFL, Apache, UFL). Fontsource: i font liberi che non sono su Google. URW base35: Nimbus Sans e gli altri sostituti dei 35 font PostScript (OFL, AGPL o LPPL), solo negli stili liberi. Bitmap: i font BDF della libreria u8g2 e della raccolta X11 di Tecate, convertiti a pixel quadrati per mostrarli qui; licenze dei singoli autori, vedi la fonte di ciascuno.</p>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<footer class="gz-bar gz-status">
+  <span><i class="gz-dot gz-dot--off" id="sdot"></i>Elenco</span>
+  <span id="count" class="gz-italic">caricamento…</span>
+  <span class="gz-bar__fill"></span>
+  <span id="ver" class="gz-italic">v2</span>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CAT={s:'Sans serif',r:'Serif',d:'Display',h:'Scrittura',m:'Monospazio',u:'File tuo'};
+const SRC={g:'Google Fonts',fs:'Fontsource',urw:'URW base35',u8g2:'u8g2 · display',x11:'Bitmap X11',px:'Pixel',u:'File tuo'};
+const GH='https://github.com/';
+const PIXEL_G={'Press Start 2P':8,'Silkscreen':8,'DotGothic16':16,'VT323':0,'Pixelify Sans':0,'Tiny5':0,'Micro 5':0,'Micro 5 Charted':0,'Bytesized':0,'Coral Pixels':0,'Doto':0,'Handjet':0,'Rubik Pixels':0,'Sixtyfour':0,'Sixtyfour Convergence':0,'Workbench':0};
+const isPixelG=f=>f in PIXEL_G||/^(Bitcount|Jersey \d|Jacquard)/.test(f);
+const URW=[
+ ['Nimbus Sans','s',{400:'NimbusSans-Regular',700:'NimbusSans-Bold'},{400:'NimbusSans-Italic',700:'NimbusSans-BoldItalic'},'sostituto di Helvetica'],
+ ['Nimbus Sans Narrow','s',{400:'NimbusSansNarrow-Regular',700:'NimbusSansNarrow-Bold'},{400:'NimbusSansNarrow-Oblique',700:'NimbusSansNarrow-BoldOblique'},'sostituto di Helvetica Narrow'],
+ ['Nimbus Roman','r',{400:'NimbusRoman-Regular',700:'NimbusRoman-Bold'},{400:'NimbusRoman-Italic',700:'NimbusRoman-BoldItalic'},'sostituto di Times'],
+ ['Nimbus Mono PS','m',{400:'NimbusMonoPS-Regular',700:'NimbusMonoPS-Bold'},{400:'NimbusMonoPS-Italic',700:'NimbusMonoPS-BoldItalic'},'sostituto di Courier'],
+ ['URW Gothic','s',{400:'URWGothic-Book',600:'URWGothic-Demi'},{400:'URWGothic-BookOblique',600:'URWGothic-DemiOblique'},'sostituto di ITC Avant Garde Gothic'],
+ ['URW Bookman','r',{300:'URWBookman-Light',600:'URWBookman-Demi'},{300:'URWBookman-LightItalic',600:'URWBookman-DemiItalic'},'sostituto di ITC Bookman'],
+ ['C059','r',{400:'C059-Roman',700:'C059-Bold'},{400:'C059-Italic',700:'C059-BdIta'},'sostituto di New Century Schoolbook'],
+ ['P052','r',{400:'P052-Roman',700:'P052-Bold'},{400:'P052-Italic',700:'P052-BoldItalic'},'sostituto di Palatino'],
+ ['Z003','h',{},{500:'Z003-MediumItalic'},'sostituto di ITC Zapf Chancery']
+];
+const fonts=URW.map(([f,c,up,it,note])=>{
+  const files={};for(const[w,x] of Object.entries(up))files[w]='fonts/'+x+'.woff2';for(const[w,x] of Object.entries(it))files[w+'i']='fonts/'+x+'.woff2';
+  return {f,c,up:Object.keys(up).map(Number),it:Object.keys(it).map(Number),v:0,src:'urw',css:'URW35 '+f,note,files,lic:'OFL 1.1, AGPL o LPPL',url:GH+'ArtifexSoftware/urw-base35-fonts/tree/master/fonts'};
+});
+
+const S={size:72,count:4,lh:1.15,ls:0,long:17,text:$('#text').value,ratio:1.5,weight:400,italic:false,wrap:false,snap:true,q:'',cat:'',onlyVar:false,onlyWeight:false,sel:'Nimbus Sans',fav:[],view:'font'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('provafont')||'{}'))}catch(e){}
+const save=()=>{try{const{q,...k}=S;localStorage.setItem('provafont',JSON.stringify(k))}catch(e){}};
+let fav=new Set(S.fav);
+
+/* Viste: a schermo largo i tre pannelli stanno insieme; stretto, uno alla volta. */
+const VIEWS=[['font','Font','#paneFont'],['set','Impostazioni','#paneSet'],['text','Testo','#paneText']];
+function setView(v){
+  if(!VIEWS.some(x=>x[0]===v))v='font';S.view=v;
+  VIEWS.forEach(([k,,sel])=>$(sel).classList.toggle('is-on',k===v));
+  $('#mode').textContent=VIEWS.find(x=>x[0]===v)[1];save();
+}
+$('#mode').addEventListener('click',()=>{const i=VIEWS.findIndex(x=>x[0]===S.view);setView(VIEWS[(i+1)%VIEWS.length][0])});
+const narrow=()=>matchMedia('(max-width:999px)').matches;
+
+const loaded=new Set(),faceCss=document.createElement('style');document.head.appendChild(faceCss);
+function load(F){
+  if(F.src==='u'||loaded.has(F))return;loaded.add(F);
+  const link=h=>{const l=document.createElement('link');l.rel='stylesheet';l.href=h;document.head.appendChild(l)};
+  if(F.src==='g'){
+    const t=[...F.up.map(w=>'0,'+w),...F.it.map(w=>'1,'+w)].join(';');
+    link('https://fonts.googleapis.com/css2?family='+encodeURIComponent(F.f).replace(/%20/g,'+')+':ital,wght@'+t+'&display=swap');
+  }else if(F.src==='fs'){
+    F.up.forEach(w=>link(`https://cdn.jsdelivr.net/npm/@fontsource/${F.id}/${w}.css`));
+    F.it.forEach(w=>link(`https://cdn.jsdelivr.net/npm/@fontsource/${F.id}/${w}-italic.css`));
+  }else if(F.files){
+    let c='';for(const[k,u] of Object.entries(F.files)){const it=k.endsWith('i');c+=`@font-face{font-family:"${F.css}";src:url("${u}") format("${u.endsWith('.ttf')?'truetype':'woff2'}");font-weight:${parseInt(k)};font-style:${it?'italic':'normal'};font-display:swap}`}
+    faceCss.textContent+=c;
+  }
+}
+const fam=F=>`"${F.css}", var(--font-sans)`;
+function pick(F){
+  const want=S.italic&&F.it.length?F.it:(F.up.length?F.up:F.it);
+  const ital=S.italic&&F.it.length||!F.up.length;
+  const w=want.reduce((a,b)=>Math.abs(b-S.weight)<Math.abs(a-S.weight)?b:a,want[0]||400);
+  return {w,ital};
+}
+const sizes=()=>{const a=[];for(let i=0;i<S.count;i++)a.push(Math.max(6,Math.round(S.size/Math.pow(S.ratio,i))));return a};
+const real=(F,s)=>S.snap&&F.px?Math.max(1,Math.round(s/F.px))*F.px:s;
+
+const RAW='https://raw.githubusercontent.com/';
+const abs=u=>{try{return new URL(u,location.href).href}catch(e){return u}};
+const enc=p=>p.split('/').map(encodeURIComponent).join('/');
+function gLabel(file,fam){
+  let s=file.replace(/\.(ttf|otf)$/i,'');const it=/italic/i.test(s);
+  if(s.includes('['))return 'Variabile'+(it?' corsivo':'');
+  s=s.includes('-')?s.slice(s.lastIndexOf('-')+1):s;return s.replace(/([a-z])([A-Z])/g,'$1 $2');
+}
+const rank=l=>(/corsivo|italic|oblique/i.test(l)?10:0)+(/^(Variabile|Regular|TTF|OTF|Zip)/.test(l)?0:/Book|Roman/.test(l)?1:3);
+function dlList(F){
+  let L=[];
+  if(F.src==='g'){
+    if(F.gfiles)L=F.gfiles.map(f=>[gLabel(f),RAW+'google/fonts/main/'+enc(F.gdir+'/'+f)]);
+    else L=[['Zip con i TTF','https://api.fontsource.org/v1/download/'+F.f.toLowerCase().replace(/[^a-z0-9]+/g,'-')]];
+  }else if(F.dl)L=F.dl;
+  else if(F.src==='urw')L=Object.entries(F.files).map(([k,u])=>{const n=u.split('/').pop().replace('.woff2','');return[n.split('-').pop().replace(/([a-z])([A-Z])/g,'$1 $2'),RAW+'ArtifexSoftware/urw-base35-fonts/master/fonts/'+n+'.otf']});
+  else if(F.src==='u8g2'||F.src==='x11'){
+    L=Object.entries(F.files).map(([k,u])=>{const b=parseInt(k)>=700,i=k.endsWith('i');return['TTF '+((b?'Bold':'Regular')+(i?' Italic':'')).replace('Regular Italic','Italic'),'ttf/'+u.split('/').pop().replace('.woff2','.ttf')]});
+  }
+  L=L.map(([l,u])=>[l,abs(u)]).sort((a,b)=>rank(a[0])-rank(b[0]));
+  if(F.src==='u8g2'||F.src==='x11')for(const p of F.bdf){const r=p.startsWith('u8g2/')?RAW+'olikraus/u8g2/master/'+enc(p.slice(5)):RAW+'Tecate/bitmap-fonts/master/'+enc(p.replace('repos/Tecate_bitmap-fonts/',''));L.push(['BDF '+p.split('/').pop().replace('.bdf',''),r])}
+  return L;
+}
+function pageLink(F){
+  if(F.src==='g')return['Pagina su Google Fonts','https://fonts.google.com/specimen/'+encodeURIComponent(F.f).replace(/%20/g,'+')];
+  if(F.src==='fs')return['Pagina su Fontsource','https://fontsource.org/fonts/'+F.id];
+  if(F.src==='u8g2')return['Font u8g2 su GitHub',GH+'olikraus/u8g2/wiki/fntlistall'];
+  if(F.src==='x11')return['Raccolta su GitHub',GH+'Tecate/bitmap-fonts/tree/master/bitmap/'+encodeURIComponent(F.dir)];
+  if(F.url)return['Progetto su GitHub',F.url];
+  return null;
+}
+
+function list(){
+  const q=S.q.trim().toLowerCase();
+  return fonts.filter(F=>{
+    if(q&&!F.f.toLowerCase().includes(q))return false;
+    switch(S.cat){
+      case'':break;case'urw':case'fs':case'x11':if(F.src!==S.cat)return false;break;
+      case'u8':if(F.src!=='u8g2')return false;break;
+      case'b':if(!F.bit)return false;break;
+      case'fav':if(!fav.has(F.f))return false;break;
+      default:if(F.c!==S.cat)return false;
+    }
+    if(S.onlyVar&&!F.v)return false;
+    if(S.onlyWeight&&F.src!=='u'&&!(S.italic?F.it:F.up).includes(S.weight))return false;
+    return true;
+  });
+}
+let cur=[],shown=0;const STEP=30;
+function rowHTML(F){
+  const p=pick(F),sz=sizes(),n=F.src==='u'?'file':(new Set([...F.up,...F.it])).size+(F.up.length+F.it.length===1?' stile':' pesi');
+  const style=`font-family:${esc(fam(F))};font-weight:${p.w};font-style:${p.ital?'italic':'normal'};line-height:${S.lh};letter-spacing:${S.ls}em`;
+  const d=dlList(F)[0];
+  const meta=[SRC[F.src],F.src==='u8g2'||F.src==='x11'?'':CAT[F.c],n,F.v?'variabile':'',F.px?'griglia '+F.px+' px':''].filter(Boolean).join(' · ');
+  return `<article class="row${F.f===S.sel?' sel':''}" data-f="${esc(F.f)}"><div class="rh"><button class="gz-cellbtn nm"><span>${esc(F.f)}</span><span class="meta">${esc(meta)}</span></button>`+
+   (d?`<a class="gz-cellbtn" href="${esc(d[1])}" target="_blank" rel="noopener" title="${esc(d[0])}">Scarica</a>`:'')+
+   `<button class="gz-cellbtn" data-act="fav" aria-pressed="${fav.has(F.f)}">${fav.has(F.f)?'Segnato':'Segna'}</button></div>`+
+   [...new Set(sz.map(s=>real(F,s)))].map(r=>`<div class="ln"><span class="s">${r}</span><div class="tx" style="${style};font-size:${r}px">${esc(S.text)}</div></div>`).join('')+`</article>`;
+}
+function more(){
+  const next=cur.slice(shown,shown+STEP);if(!next.length)return;
+  next.forEach(load);
+  $('#rows').insertAdjacentHTML('beforeend',next.map(rowHTML).join(''));
+  shown+=next.length;
+}
+function render(){
+  cur=list();shown=0;$('#rows').innerHTML=cur.length?'':'<p class="none">Nessun font con questi filtri</p>';
+  $('#list').classList.toggle('wrap',S.wrap);more();
+  const c=cur.length.toLocaleString('it-IT')+' di '+fonts.length.toLocaleString('it-IT')+' font';
+  $('#count').textContent=c;$('#head-count').textContent=cur.length.toLocaleString('it-IT');
+  $('#sizesOut').textContent='Corpi: '+sizes().join(' · ')+' px'+(S.snap?' · i bitmap seguono la loro griglia':'');
+}
+const io=new IntersectionObserver(e=>{if(e[0].isIntersecting)more()},{root:$('#list'),rootMargin:'800px'});
+io.observe($('#more'));
+
+function showLong(){
+  const F=fonts.find(x=>x.f===S.sel)||fonts[0];if(!F)return;load(F);
+  const p=pick(F),it=p.ital?'italic':'normal';
+  $('#lName').textContent=F.f;
+  const lic=F.src==='g'?'licenza libera':F.src==='urw'?F.lic+' · '+F.note:F.src==='u'?'controlla la licenza':F.lic?F.lic:'licenza dell\'autore, vedi la fonte';
+  const kind=F.src==='u8g2'||F.src==='x11'?'Bitmap':F.src==='u'?'':CAT[F.c];
+  $('#lMeta').textContent=[SRC[F.src],kind,lic,F.px?'griglia '+F.px+' px':'',S.italic&&!F.it.length?'nessun corsivo':''].filter(Boolean).join(' · ');
+  const L=dlList(F),pg=pageLink(F);
+  let h='';
+  if(L.length){
+    h+=`<p class="gz-rowhead">Scarica</p>`+L.map(x=>`<a class="gz-cellbtn gz-menu" href="${esc(x[1])}" target="_blank" rel="noopener"><span>Scarica ${esc(x[0])}</span><span>→</span></a>`).join('');
+    h+=`<p class="gz-row gz-italic">${F.src==='u8g2'||F.src==='x11'?'TTF: versione convertita da installare sul Mac, nitida a multipli della griglia. BDF: file originale per display e Linux. ':''}${F.src==='fs'||(F.src==='g'&&!F.gfiles)?'Lo zip contiene i TTF divisi per alfabeto: per l\'italiano basta il file latin. ':''}Doppio clic sul file scaricato per installarlo con Libro Font.</p>`;
+  }
+  if(pg)h+=`<a class="gz-cellbtn gz-menu" href="${esc(pg[1])}" target="_blank" rel="noopener"><span>${esc(pg[0])}</span><span>→</span></a>`;
+  if(F.u8&&F.u8.length)h+=`<p class="gz-rowhead">Nome nella libreria u8g2 (ESP32, Arduino)</p>`+F.u8.map(n=>`<div class="gz-menu"><code>${esc(n)}</code><button class="gz-cellbtn" data-copy="${esc(n)}">Copia</button></div>`).join('')+`<a class="gz-cellbtn gz-menu" href="${GH}olikraus/u8g2/wiki/fntlistall" target="_blank" rel="noopener"><span>Elenco completo dei font u8g2</span><span>→</span></a>`;
+  $('#lDl').innerHTML=h;
+  const ws=[...F.up.map(w=>[w,'normal']),...F.it.map(w=>[w,'italic'])].sort((a,b)=>a[0]-b[0]||(a[1]>b[1]?1:-1));
+  const gs=F.px?real(F,30):30;
+  $('#lWeights').innerHTML=ws.length?ws.map(([w,s])=>`<li><span class="g" style="font-family:${esc(fam(F))};font-weight:${w};font-style:${s};font-synthesis:none;font-size:${gs}px;line-height:1.25">Aa Gg Rr 0123</span><span class="gz-italic">${F.src==='u'?'file':w}${s==='italic'?' corsivo':''}</span></li>`).join(''):'<li class="empty">Nessun peso indicato</li>';
+  for(const el of [$('#lPara'),$('#lGlyphs')]){el.style.fontFamily=fam(F);el.style.fontWeight=p.w;el.style.fontStyle=it;el.style.fontSynthesis='none'}
+  $('#lPara').style.fontSize=real(F,S.long)+'px';$('#lPara').style.lineHeight=Math.max(S.lh,1.35);$('#lPara').style.letterSpacing=S.ls+'em';
+  $('#lGlyphs').style.fontSize=(F.px?real(F,26):26)+'px';$('#lGlyphs').style.lineHeight=1.4;
+}
+function select(f,go){S.sel=f;save();document.querySelectorAll('.row.sel').forEach(r=>r.classList.remove('sel'));
+  const r=[...document.querySelectorAll('.row')].find(r=>r.dataset.f===f);if(r)r.classList.add('sel');showLong();
+  if(go&&narrow())setView('text')}
+
+let nt;const notice=t=>{const n=$('#notice');n.textContent=t;n.classList.add('is-on');clearTimeout(nt);nt=setTimeout(()=>n.classList.remove('is-on'),2600)};
+
+$('#rows').addEventListener('click',e=>{
+  const r=e.target.closest('.row');if(!r||e.target.closest('a'))return;const f=r.dataset.f;
+  const m=e.target.closest('[data-act=fav]');
+  if(m){fav.has(f)?fav.delete(f):fav.add(f);S.fav=[...fav];save();m.setAttribute('aria-pressed',fav.has(f));m.textContent=fav.has(f)?'Segnato':'Segna';notice(f.toLowerCase()+(fav.has(f)?' segnato':' tolto dai segnati'));return}
+  select(f,true);
+});
+$('#lDl').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-copy]');if(!b)return;
+  try{await navigator.clipboard.writeText(b.dataset.copy);notice('copiato '+b.dataset.copy)}
+  catch(err){const r=document.createRange();r.selectNodeContents(b.previousElementSibling);const s=getSelection();s.removeAllRanges();s.addRange(r);notice('selezionato, premi Cmd+C')}
+});
+
+const fmt={size:v=>v+' px',count:v=>v,lh:v=>(+v).toFixed(2).replace('.',','),ls:v=>(+v).toFixed(3).replace('.',',')+' em',long:v=>v+' px'};
+document.querySelectorAll('.gz-fader').forEach(el=>{
+  const k=el.dataset.k,inp=el.querySelector('input'),out=el.querySelector('.gz-row__value');
+  const paint=()=>{out.textContent=fmt[k](inp.value)};
+  inp.value=S[k];paint();
+  let t;inp.addEventListener('input',()=>{S[k]=+inp.value;paint();save();clearTimeout(t);
+    if(k==='long'){showLong();return}t=setTimeout(()=>{render();showLong()},60)});
+});
+const bind=(id,k,ev,get)=>{const el=$(id);if(el.type==='checkbox')el.checked=S[k];else el.value=S[k];
+  el.addEventListener(ev,()=>{S[k]=get(el);save();render();showLong()})};
+let tt;$('#text').value=S.text;$('#text').addEventListener('input',e=>{S.text=e.target.value||' ';save();clearTimeout(tt);tt=setTimeout(()=>document.querySelectorAll('.tx').forEach(x=>x.textContent=S.text),40)});
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.text=b.dataset.t;$('#text').value=S.text;save();document.querySelectorAll('.tx').forEach(x=>x.textContent=S.text)});
+bind('#ratio','ratio','change',e=>+e.value);bind('#weight','weight','change',e=>+e.value);
+bind('#italic','italic','change',e=>e.checked);bind('#wrap','wrap','change',e=>e.checked);bind('#snap','snap','change',e=>e.checked);
+bind('#cat','cat','change',e=>e.value);bind('#onlyVar','onlyVar','change',e=>e.checked);bind('#onlyWeight','onlyWeight','change',e=>e.checked);
+let qt;$('#q').addEventListener('input',e=>{S.q=e.target.value;clearTimeout(qt);qt=setTimeout(render,120)});
+
+const root=document.documentElement;
+$('#theme').addEventListener('click',()=>{const dark=root.getAttribute('data-theme')!=='dark';
+  if(dark)root.setAttribute('data-theme','dark');else root.removeAttribute('data-theme');
+  $('#themeColor').setAttribute('content',dark?'#000000':'#ffffff');
+  try{localStorage.setItem('provafont-tema',dark?'dark':'light')}catch(e){}});
+
+async function addFiles(files){
+  let n=0;
+  for(const file of files){
+    if(!/\.(otf|ttf|woff2?)$/i.test(file.name))continue;
+    const name=file.name.replace(/\.[^.]+$/,'');const id='Tuo '+name+' '+Date.now()%100000;
+    try{const ff=new FontFace(id,await file.arrayBuffer());await ff.load();document.fonts.add(ff);
+      fonts.unshift({f:name,c:'u',up:[400],it:[],v:0,src:'u',css:id});n++}catch(e){notice('non riesco a leggere '+name)}
+  }
+  if(n){S.cat='u';$('#cat').value='u';render();select(fonts[0].f);notice(n===1?'1 font aggiunto':n+' font aggiunti')}
+}
+$('#file').addEventListener('change',e=>addFiles(e.target.files));
+addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('over')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('over')});
+addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('over');addFiles(e.dataTransfer.files)});
+
+if(S.cat==='u'){S.cat='';$('#cat').value=''}
+setView(S.view);render();showLong();
+const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
+Promise.allSettled([get('bitmap-fonts.json'),get('extra-fonts.json'),get('google-fonts.json')]).then(([bm,ex,g])=>{
+  if(bm.status==='fulfilled')for(const B of bm.value){
+    const files={},up=new Set(),it=new Set();
+    for(const[w,i,file] of B.faces){files[w+(i?'i':'')]='ttf/'+file+'.ttf';(i?it:up).add(w)}
+    fonts.push({f:B.f,c:B.f.includes('×')?'m':'s',up:[...up].sort(),it:[...it].sort(),v:0,src:B.src,css:'BM '+B.f,files,px:B.px,bit:1,u8:B.u8,dir:B.dir,bdf:B.bdf});
+  }
+  if(ex.status==='fulfilled')for(const E of ex.value)fonts.push({...E,css:E.src==='px'?'PX '+E.f:E.f});
+  if(g.status==='fulfilled')for(const[f,c,up,it,v,gdir,gfiles] of g.value){const F={f,c,up,it,v,src:'g',css:f,gdir,gfiles};if(isPixelG(f)){F.bit=1;if(PIXEL_G[f])F.px=PIXEL_G[f]}fonts.push(F)}
+  const ok=[bm,ex,g].every(x=>x.status==='fulfilled');
+  $('#sdot').classList.toggle('gz-dot--off',!ok);
+  if(!ok)notice('una parte dell\'elenco non si è caricata');
+  render();showLong();
+});
+
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
+  let reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloaded&&sessionStorage.getItem('pf-sw')!=='1'){reloaded=true;sessionStorage.setItem('pf-sw','1');location.reload()}});
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
