@@ -42,9 +42,11 @@ a.gz-cellbtn{color:inherit}
 .gz-menu .gz-cellbtn{height:100%;padding:0 var(--pad);margin-right:calc(-1 * var(--pad));border-left:var(--border-hairline) solid var(--line)}
 .gz-free-wrap{height:calc(var(--row) * 3 + 1px);padding:0 var(--pad);border-bottom:var(--border-hairline) solid var(--line)}
 .gz-free-wrap .gz-free{height:100%;overflow:auto}
-.gz-pane__text{padding-top:var(--row)}
+/* Testo corrente su più righe: interlinea compatta (--lead), la riga resta il passo delle righe singole. */
+:root{--lead:calc(var(--fs) * 1.3)}
+.gz-pane__text{padding:calc((var(--row) - var(--lead)) / 2 + var(--pad)) var(--pad);line-height:var(--lead)}
 .gz-pane__text p{margin:0}
-.gz-pane__text p + p{margin-top:var(--row)}
+.gz-pane__text p + p{margin-top:var(--pad)}
 body.over .gz-drop{background:var(--surface-inverse);color:var(--ink-inverse)}
 .gz-drop{cursor:pointer}
 .gz-drop:focus-within{outline:var(--border-hairline) solid var(--focus-ring);outline-offset:-3px}
@@ -86,7 +88,7 @@ body.over .gz-drop{background:var(--surface-inverse);color:var(--ink-inverse)}
 /* Ogni riga di testo ha il filetto sopra e sotto: le sottosezioni sono staccate da uno spazio e aperte da un filetto. */
 .gz-pane__body .gz-rowhead{border-bottom:var(--border-hairline) solid var(--line)}
 .gz-pane__body .gz-rowhead:not(:first-child){margin-top:var(--space-3)}
-.note{margin:0;padding:0 var(--pad);border-bottom:var(--border-hairline) solid var(--line);font-style:italic}
+.gz-pane .note{margin:0;padding:calc((var(--row) - var(--lead)) / 2) var(--pad);line-height:var(--lead);border-bottom:var(--border-hairline) solid var(--line);font-style:italic}
 /* Opzioni piccole sulla stessa riga */
 .gz-btnrow{display:flex;height:calc(var(--row) + 1px);border-bottom:var(--border-hairline) solid var(--line)}
 .gz-btnrow > *{flex:1 1 auto;display:flex;align-items:center;justify-content:center;height:var(--row);padding:0 var(--pad);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;color:inherit}
@@ -181,7 +183,7 @@ body.over .gz-drop{background:var(--surface-inverse);color:var(--ink-inverse)}
   <span><i class="gz-dot gz-dot--off" id="sdot"></i>Elenco</span>
   <span id="count" class="gz-italic">caricamento…</span>
   <span class="gz-bar__fill"></span>
-  <span id="ver" class="gz-italic">v5</span>
+  <span id="ver" class="gz-italic">v6</span>
 </footer>
 
 <script>
