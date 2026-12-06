@@ -34,7 +34,6 @@ body.gz{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidde
   .gz-pane{display:none}
   .gz-pane.is-on{display:flex}
   .gz-bar .gz-title{display:none}
-  .gz-pane + .gz-pane{border-left:var(--border-hairline) solid var(--line)}
 }
 @media (min-width:1000px){.gz-mode{display:none}}
 .gz-menu{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);width:100%;height:calc(var(--row) + 1px);padding:0 var(--pad);border-bottom:var(--border-hairline) solid var(--line);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -51,7 +50,6 @@ body.over .gz-drop{background:var(--surface-inverse);color:var(--ink-inverse)}
 .gz-drop:focus-within{outline:var(--border-hairline) solid var(--focus-ring);outline-offset:-3px}
 
 /* Testo lungo */
-#lMeta{padding:0 var(--pad)}
 .wf{list-style:none;margin:0;padding:0;border-top:var(--border-hairline) solid var(--line)}
 .wf li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:var(--space-2);padding:var(--space-1) var(--pad);border-bottom:var(--border-hairline) solid var(--line)}
 .wf .g{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -62,11 +60,11 @@ body.over .gz-drop{background:var(--surface-inverse);color:var(--ink-inverse)}
 
 /* Elenco dei font */
 .row{border-bottom:var(--border-hairline) solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 160px}
-.rh{display:flex;align-items:stretch;height:calc(var(--row) + 1px)}
-.rh .nm{flex:1 1 auto;display:flex;gap:var(--space-2);align-items:center;white-space:nowrap;overflow:hidden;padding:0 var(--pad)}
+.rh{display:flex;align-items:stretch;height:calc(var(--row) + 1px);border-bottom:var(--border-hairline) solid var(--line)}
+.rh .nm{flex:1 1 auto;min-width:0;display:flex;gap:var(--space-2);align-items:center;white-space:nowrap;overflow:hidden;padding:0 var(--pad)}
 .rh .nm > span{overflow:hidden;text-overflow:ellipsis}
 .rh .nm .meta{flex:0 1 auto;font-style:italic}
-.rh .gz-cellbtn{padding:0 var(--pad);display:flex;align-items:center;white-space:nowrap;border-left:var(--border-hairline) solid var(--line)}
+.rh .gz-cellbtn:not(.nm){flex:none;padding:0 var(--pad);display:flex;align-items:center;white-space:nowrap;border-left:var(--border-hairline) solid var(--line)}
 .rh .nm{border-left:0}
 .rh .gz-cellbtn[aria-pressed="true"]{font-style:italic}
 .row.sel .rh{background:var(--surface-inverse);color:var(--ink-inverse)}
@@ -80,6 +78,25 @@ body.over .gz-drop{background:var(--surface-inverse);color:var(--ink-inverse)}
 .row .tx{padding-bottom:2px}
 #more{height:1px}
 .none{padding:0 var(--pad);font-style:italic}
+
+
+/* Margine della pagina (come MediaSaver): pannelli staccati dal bordo e fra loro, ognuno con il suo contorno. */
+.gz-panes{padding:0 var(--space-3);column-gap:var(--space-3)}
+.gz-pane + .gz-pane{border-left:var(--border-hairline) solid var(--line)}
+/* Ogni riga di testo ha il filetto sopra e sotto: le sottosezioni sono staccate da uno spazio e aperte da un filetto. */
+.gz-pane__body .gz-rowhead{border-bottom:var(--border-hairline) solid var(--line)}
+.gz-pane__body .gz-rowhead:not(:first-child){margin-top:var(--space-3);border-top:var(--border-hairline) solid var(--line)}
+.note{margin:0;padding:0 var(--pad);border-bottom:var(--border-hairline) solid var(--line);font-style:italic}
+/* Opzioni piccole sulla stessa riga */
+.gz-btnrow{display:flex;height:calc(var(--row) + 1px);border-bottom:var(--border-hairline) solid var(--line)}
+.gz-btnrow > *{flex:1 1 auto;display:flex;align-items:center;justify-content:center;height:var(--row);padding:0 var(--pad);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;color:inherit}
+.gz-btnrow > * + *{border-left:var(--border-hairline) solid var(--line)}
+.gz-btnrow > .lbl{flex:none;justify-content:flex-start;font-style:italic}
+.gz-checkrow{display:flex;flex-wrap:wrap;column-gap:var(--space-4);padding:0 var(--pad);border-bottom:var(--border-hairline) solid var(--line)}
+.gz-checkrow > .gz-check{padding:0;border:0;height:var(--row)}
+.para,.glyphs{border-bottom:var(--border-hairline) solid var(--line);padding-bottom:var(--row)}
+.para p:last-child{margin-bottom:0}
+.wf{border-top:0}
 
 /* A schermo largo: tutti i pannelli insieme; stretto: uno alla volta con il cambio vista. */
 </style>
@@ -98,7 +115,7 @@ body.over .gz-drop{background:var(--surface-inverse);color:var(--ink-inverse)}
   <section class="gz-pane" id="paneText" aria-label="Testo lungo del font scelto">
     <div class="gz-pane__head"><span id="lName">Nimbus Sans</span></div>
     <div class="gz-pane__body">
-      <p class="gz-italic" id="lMeta"></p>
+      <p class="note" id="lMeta"></p>
       <div id="lDl"></div>
       <p class="gz-rowhead">Pesi disponibili</p>
       <ul class="wf" id="lWeights"></ul>
@@ -123,26 +140,24 @@ body.over .gz-drop{background:var(--surface-inverse);color:var(--ink-inverse)}
     <div class="gz-pane__body">
       <p class="gz-rowhead">Testo da provare</p>
       <div class="gz-free-wrap"><textarea class="gz-free" id="text" rows="3" aria-label="Testo da provare">Quel vituperabile xenofobo zelante assaggia il whisky ed esclama: alleluja!</textarea></div>
-      <div id="presets">
-        <button class="gz-cellbtn gz-menu" data-t="Quel vituperabile xenofobo zelante assaggia il whisky ed esclama: alleluja!">Pangramma</button>
-        <button class="gz-cellbtn gz-menu" data-t="ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz">Alfabeto</button>
-        <button class="gz-cellbtn gz-menu" data-t="0123456789 € 1.234,56 · 12:45 · 3/4">Cifre</button>
-        <button class="gz-cellbtn gz-menu" data-t="àèéìòù ÀÈÉÌÒÙ «Perché sì» — l'altro">Accenti</button>
-        <button class="gz-cellbtn gz-menu" data-t="Hamburgefonstiv">Hamburgefonstiv</button>
+      <div id="presets" class="gz-btnrow">
+        <button class="gz-cellbtn" data-t="Quel vituperabile xenofobo zelante assaggia il whisky ed esclama: alleluja!">Pangramma</button>
+        <button class="gz-cellbtn" data-t="ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz">Alfabeto</button>
+        <button class="gz-cellbtn" data-t="0123456789 € 1.234,56 · 12:45 · 3/4">Cifre</button>
+        <button class="gz-cellbtn" data-t="àèéìòù ÀÈÉÌÒÙ «Perché sì» — l'altro">Accenti</button>
+        <button class="gz-cellbtn" data-t="Hamburgefonstiv">Hamburg</button>
       </div>
 
       <p class="gz-rowhead">Misure</p>
       <div class="gz-fader" data-k="size"><span class="gz-row__label">Corpo massimo</span><div class="gz-fader__rail"><input type="range" min="8" max="200" step="1" aria-label="Corpo massimo"></div><span class="gz-row__value"></span></div>
       <div class="gz-fader" data-k="count"><span class="gz-row__label">Quante misure</span><div class="gz-fader__rail"><input type="range" min="1" max="8" step="1" aria-label="Quante misure"></div><span class="gz-row__value"></span></div>
       <label class="gz-row"><span class="gz-row__label">Passo</span><span class="gz-select"><select id="ratio"><option value="1.125">1,125 · seconda maggiore</option><option value="1.25">1,25 · terza maggiore</option><option value="1.333">1,333 · quarta giusta</option><option value="1.5" selected>1,5 · quinta giusta</option><option value="1.618">1,618 · sezione aurea</option><option value="2">2 · ottava</option></select></span></label>
-      <p class="gz-row gz-italic" id="sizesOut"></p>
+      <p class="note" id="sizesOut"></p>
 
       <p class="gz-rowhead">Stile</p>
       <label class="gz-row"><span class="gz-row__label">Peso</span><span class="gz-select"><select id="weight"><option value="100">100 · Thin</option><option value="200">200 · ExtraLight</option><option value="300">300 · Light</option><option value="400" selected>400 · Regular</option><option value="500">500 · Medium</option><option value="600">600 · SemiBold</option><option value="700">700 · Bold</option><option value="800">800 · ExtraBold</option><option value="900">900 · Black</option></select></span></label>
-      <p class="gz-row gz-italic">Se il font non ha quel peso, uso il più vicino</p>
-      <label class="gz-check"><input type="checkbox" id="italic">Corsivo</label>
-      <label class="gz-check"><input type="checkbox" id="wrap">Testo a capo</label>
-      <label class="gz-check"><input type="checkbox" id="snap">Bitmap a multipli della griglia</label>
+      <p class="note">Se il font non ha quel peso, uso il più vicino</p>
+      <div class="gz-checkrow"><label class="gz-check"><input type="checkbox" id="italic">Corsivo</label><label class="gz-check"><input type="checkbox" id="wrap">A capo</label><label class="gz-check"><input type="checkbox" id="snap">Griglia bitmap</label></div>
       <div class="gz-fader" data-k="lh"><span class="gz-row__label">Interlinea</span><div class="gz-fader__rail"><input type="range" min="0.8" max="2" step="0.05" aria-label="Interlinea"></div><span class="gz-row__value"></span></div>
       <div class="gz-fader" data-k="ls"><span class="gz-row__label">Spaziatura</span><div class="gz-fader__rail"><input type="range" min="-0.1" max="0.3" step="0.005" aria-label="Spaziatura lettere"></div><span class="gz-row__value"></span></div>
       <div class="gz-fader" data-k="long"><span class="gz-row__label">Corpo testo lungo</span><div class="gz-fader__rail"><input type="range" min="10" max="32" step="1" aria-label="Corpo del testo lungo"></div><span class="gz-row__value"></span></div>
@@ -150,12 +165,11 @@ body.over .gz-drop{background:var(--surface-inverse);color:var(--ink-inverse)}
       <p class="gz-rowhead">Filtri</p>
       <label class="gz-row"><span class="gz-row__label">Cerca</span><input type="search" id="q" placeholder="Nome del font" autocomplete="off"></label>
       <label class="gz-row"><span class="gz-row__label">Mostra</span><span class="gz-select"><select id="cat"><option value="">Tutti</option><option value="b">Bitmap e pixel</option><option value="u8">Per display (u8g2: ESP32, Arduino)</option><option value="x11">Bitmap X11 e terminale</option><option value="urw">URW base35 (Nimbus)</option><option value="fs">Fontsource (fuori da Google)</option><option value="s">Sans serif</option><option value="r">Serif</option><option value="d">Display</option><option value="h">Scrittura</option><option value="m">Monospazio</option><option value="u">I tuoi file</option><option value="fav">Segnati</option></select></span></label>
-      <label class="gz-check"><input type="checkbox" id="onlyVar">Solo font variabili</label>
-      <label class="gz-check"><input type="checkbox" id="onlyWeight">Solo chi ha il peso scelto</label>
+      <div class="gz-checkrow"><label class="gz-check"><input type="checkbox" id="onlyVar">Solo variabili</label><label class="gz-check"><input type="checkbox" id="onlyWeight">Solo col peso scelto</label></div>
 
       <p class="gz-rowhead">I tuoi font</p>
       <label class="gz-menu gz-drop" id="drop"><input type="file" id="file" accept=".otf,.ttf,.woff,.woff2" multiple class="gz-sr"><span>Trascina qui i tuoi font</span><span class="gz-italic">.otf .ttf .woff .woff2</span></label>
-      <div class="gz-pane__text gz-italic">
+      <div class="gz-pane__text gz-italic gz-notes">
         <p>Restano nel tuo browser, anche le versioni di prova.</p>
         <p>Google Fonts: tutte le famiglie con caratteri latini, licenze libere (OFL, Apache, UFL). Fontsource: i font liberi che non sono su Google. URW base35: Nimbus Sans e gli altri sostituti dei 35 font PostScript (OFL, AGPL o LPPL), solo negli stili liberi. Bitmap: i font BDF della libreria u8g2 e della raccolta X11 di Tecate, convertiti a pixel quadrati per mostrarli qui; licenze dei singoli autori, vedi la fonte di ciascuno.</p>
       </div>
@@ -167,7 +181,7 @@ body.over .gz-drop{background:var(--surface-inverse);color:var(--ink-inverse)}
   <span><i class="gz-dot gz-dot--off" id="sdot"></i>Elenco</span>
   <span id="count" class="gz-italic">caricamento…</span>
   <span class="gz-bar__fill"></span>
-  <span id="ver" class="gz-italic">v2</span>
+  <span id="ver" class="gz-italic">v3</span>
 </footer>
 
 <script>
@@ -320,8 +334,8 @@ function showLong(){
   const L=dlList(F),pg=pageLink(F);
   let h='';
   if(L.length){
-    h+=`<p class="gz-rowhead">Scarica</p>`+L.map(x=>`<a class="gz-cellbtn gz-menu" href="${esc(x[1])}" target="_blank" rel="noopener"><span>Scarica ${esc(x[0])}</span><span>→</span></a>`).join('');
-    h+=`<p class="gz-row gz-italic">${F.src==='u8g2'||F.src==='x11'?'TTF: versione convertita da installare sul Mac, nitida a multipli della griglia. BDF: file originale per display e Linux. ':''}${F.src==='fs'||(F.src==='g'&&!F.gfiles)?'Lo zip contiene i TTF divisi per alfabeto: per l\'italiano basta il file latin. ':''}Doppio clic sul file scaricato per installarlo con Libro Font.</p>`;
+    h+=`<p class="gz-rowhead">Scarica</p>`;const sh=L.length<=4&&L.every(x=>x[0].length<=12);h+=sh?`<div class="gz-btnrow">`+L.map(x=>`<a class="gz-cellbtn" href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join('')+`</div>`:L.map(x=>`<a class="gz-cellbtn gz-menu" href="${esc(x[1])}" target="_blank" rel="noopener"><span>Scarica ${esc(x[0])}</span><span>→</span></a>`).join('');
+    h+=`<p class="note">${F.src==='u8g2'||F.src==='x11'?'TTF: versione convertita da installare sul Mac, nitida a multipli della griglia. BDF: file originale per display e Linux. ':''}${F.src==='fs'||(F.src==='g'&&!F.gfiles)?'Lo zip contiene i TTF divisi per alfabeto: per l\'italiano basta il file latin. ':''}Doppio clic sul file scaricato per installarlo con Libro Font.</p>`;
   }
   if(pg)h+=`<a class="gz-cellbtn gz-menu" href="${esc(pg[1])}" target="_blank" rel="noopener"><span>${esc(pg[0])}</span><span>→</span></a>`;
   if(F.u8&&F.u8.length)h+=`<p class="gz-rowhead">Nome nella libreria u8g2 (ESP32, Arduino)</p>`+F.u8.map(n=>`<div class="gz-menu"><code>${esc(n)}</code><button class="gz-cellbtn" data-copy="${esc(n)}">Copia</button></div>`).join('')+`<a class="gz-cellbtn gz-menu" href="${GH}olikraus/u8g2/wiki/fntlistall" target="_blank" rel="noopener"><span>Elenco completo dei font u8g2</span><span>→</span></a>`;
