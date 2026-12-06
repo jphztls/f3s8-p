@@ -80,12 +80,12 @@ body.over .gz-drop{background:var(--surface-inverse);color:var(--ink-inverse)}
 .none{padding:0 var(--pad);font-style:italic}
 
 
-/* Margine della pagina (come MediaSaver): pannelli staccati dal bordo e fra loro, ognuno con il suo contorno. */
-.gz-panes{padding:0 var(--space-3);column-gap:var(--space-3)}
-.gz-pane + .gz-pane{border-left:var(--border-hairline) solid var(--line)}
+/* Margine della pagina solo verso il bordo della finestra; fra i pannelli un solo filetto condiviso. */
+.gz-panes{padding:0 var(--space-3)}
+@media (max-width:999px){.gz-pane + .gz-pane{border-left:var(--border-hairline) solid var(--line)}}
 /* Ogni riga di testo ha il filetto sopra e sotto: le sottosezioni sono staccate da uno spazio e aperte da un filetto. */
 .gz-pane__body .gz-rowhead{border-bottom:var(--border-hairline) solid var(--line)}
-.gz-pane__body .gz-rowhead:not(:first-child){margin-top:var(--space-3);border-top:var(--border-hairline) solid var(--line)}
+.gz-pane__body .gz-rowhead:not(:first-child){margin-top:var(--space-3)}
 .note{margin:0;padding:0 var(--pad);border-bottom:var(--border-hairline) solid var(--line);font-style:italic}
 /* Opzioni piccole sulla stessa riga */
 .gz-btnrow{display:flex;height:calc(var(--row) + 1px);border-bottom:var(--border-hairline) solid var(--line)}
@@ -181,7 +181,7 @@ body.over .gz-drop{background:var(--surface-inverse);color:var(--ink-inverse)}
   <span><i class="gz-dot gz-dot--off" id="sdot"></i>Elenco</span>
   <span id="count" class="gz-italic">caricamento…</span>
   <span class="gz-bar__fill"></span>
-  <span id="ver" class="gz-italic">v3</span>
+  <span id="ver" class="gz-italic">v4</span>
 </footer>
 
 <script>
