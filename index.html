@@ -35,7 +35,38 @@ body.gz{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidde
   .gz-pane.is-on{display:flex}
   .gz-bar .gz-title{display:none}
 }
-@media (min-width:1000px){.gz-mode{display:none}}
+@media (min-width:1000px){#mode{display:none}}
+/* Barra in basso come MUS-1: nome, pagina (clic = cambia), informazioni, firma, pallino del tema. Niente barra in alto. */
+.gz-panes{padding-top:var(--space-3)!important}
+.gz-panes[hidden]{display:none}
+.gz-bar .apptitle{font-weight:700}
+.gz-bar .gz-mode{margin-left:calc(-1 * var(--space-4) + var(--space-3) - var(--pad))}
+.gz-bar #count{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.gz-theme:active .gz-dot{background:transparent}
+.toast{position:fixed;left:50%;bottom:calc(var(--bar-height) + 14px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--surface-inverse);color:var(--ink-inverse);padding:0 var(--pad);line-height:var(--row);white-space:nowrap;display:none;z-index:9}
+.toast.is-on{display:block}
+.gz-bar > :not(#count){flex:none}
+@media (max-width:999px){.gz-bar #ver,.gz-bar #count{display:none}.gz-bar .gz-mode{margin-left:calc(-1 * var(--space-4) + var(--space-2))}}
+
+/* Ledwall */
+@media (min-width:1000px){#ledMain{grid-template-columns:clamp(300px,26vw,420px) minmax(0,1fr) clamp(300px,24vw,380px)}}
+#ledMain .gz-rowhead{text-transform:none}
+#lpCells{order:1}#lpPrev{order:2}#lpGrid{order:3}
+.lp-stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:var(--space-3)}
+#ledCanvas{display:block;touch-action:none;cursor:grab;outline:0}
+#ledCanvas.drag{cursor:grabbing}
+.lc-head,.lc-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 5ch 5ch;gap:var(--space-2);align-items:center;height:calc(var(--row) + 1px);padding:0 var(--pad);border-bottom:var(--border-hairline) solid var(--line)}
+.lc-head{font-style:italic}
+.lc-head span:nth-child(n+3),.lc-row span:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
+.lc-row{width:100%;border-top:0;border-left:0;border-right:0;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.lc-row>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-row:hover,.lc-row.sel{background:var(--surface-inverse);color:var(--ink-inverse)}
+.lc-row:focus{outline:none}
+#ledMain .gz-pane__foot > .gz-cellbtn{justify-content:flex-start}
+#ledMain .gz-row input[type="color"]{grid-column:2/4;width:100%;height:calc(var(--row) - 6px);padding:0;border:var(--border-hairline) solid var(--line);background:none;cursor:pointer}
+#ledMain .gz-row input[type="color"]::-webkit-color-swatch-wrapper{padding:0}
+#ledMain .gz-row input[type="color"]::-webkit-color-swatch{border:0}
+#lgSizes.warn{font-style:normal}
 .gz-menu{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);width:100%;height:calc(var(--row) + 1px);padding:0 var(--pad);border-bottom:var(--border-hairline) solid var(--line);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 a.gz-cellbtn{color:inherit}
 .gz-menu code{font:inherit;font-family:var(--font-mono);overflow:hidden;text-overflow:ellipsis}
@@ -105,14 +136,7 @@ body.over .gz-drop{background:var(--surface-inverse);color:var(--ink-inverse)}
 </head>
 <body class="gz">
 
-<header class="gz-bar">
-  <h1 class="gz-title">Prova font</h1>
-  <button class="gz-mode" id="mode" aria-label="Cambia vista">Font</button>
-  <span class="gz-notice" id="notice" aria-live="polite"></span>
-  <button class="gz-theme" id="theme" aria-label="Cambia tema"><span class="gz-dot"></span></button>
-</header>
-
-<main class="gz-panes">
+<main class="gz-panes" id="fontMain">
 
   <section class="gz-pane" id="paneText" aria-label="Testo lungo del font scelto">
     <div class="gz-pane__head"><span id="lName">Nimbus Sans</span></div>
@@ -179,12 +203,84 @@ body.over .gz-drop{background:var(--surface-inverse);color:var(--ink-inverse)}
   </aside>
 </main>
 
+<main class="gz-panes" id="ledMain" hidden>
+  <section class="gz-pane" id="lpCells" aria-label="Celle di testo">
+    <div class="gz-pane__head"><span>Celle</span><span class="gz-italic" id="lcCount"></span></div>
+    <div class="gz-pane__body">
+      <div class="lc-head"><span>testo</span><span>font</span><span>corpo</span><span>rot.</span></div>
+      <div id="lcList"></div>
+      <p class="gz-rowhead">cella scelta</p>
+      <div class="gz-free-wrap"><textarea class="gz-free" id="lcText" rows="3" aria-label="Testo della cella"></textarea></div>
+      <label class="gz-row"><span class="gz-row__label">Font</span><input type="search" id="lcFont" list="fontNames" autocomplete="off" spellcheck="false" placeholder="Cerca un font"></label>
+      <div class="gz-btnrow"><button class="gz-cellbtn" id="lcUseSel">Usa il font scelto</button></div>
+      <label class="gz-row"><span class="gz-row__label">Peso</span><span class="gz-select"><select id="lcWeight"></select></span></label>
+      <div class="gz-checkrow"><label class="gz-check"><input type="checkbox" id="lcItalic">Corsivo</label></div>
+      <div class="gz-fader" data-c="size"><span class="gz-row__label">Corpo</span><div class="gz-fader__rail"><input type="range" min="1" max="200" step="1" aria-label="Corpo in punti"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-c="lh"><span class="gz-row__label">Interlinea</span><div class="gz-fader__rail"><input type="range" min="0.5" max="2.5" step="0.05" aria-label="Interlinea"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-c="ls"><span class="gz-row__label">Spaziatura</span><div class="gz-fader__rail"><input type="range" min="-0.2" max="1" step="0.01" aria-label="Spaziatura lettere"></div><span class="gz-row__value"></span></div>
+      <label class="gz-row"><span class="gz-row__label">Allineamento</span><span class="gz-select"><select id="lcAlign"><option value="l">A sinistra</option><option value="c">Al centro</option><option value="r">A destra</option></select></span></label>
+      <div class="gz-fader" data-c="box"><span class="gz-row__label">Larghezza a capo</span><div class="gz-fader__rail"><input type="range" min="0" max="200" step="1" aria-label="Larghezza della cella"></div><span class="gz-row__value"></span></div>
+      <p class="gz-rowhead">posizione</p>
+      <div class="gz-fader" data-c="x"><span class="gz-row__label">Centro X</span><div class="gz-fader__rail"><input type="range" min="0" max="128" step="0.5" aria-label="Centro orizzontale"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-c="y"><span class="gz-row__label">Centro Y</span><div class="gz-fader__rail"><input type="range" min="0" max="32" step="0.5" aria-label="Centro verticale"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-c="rot"><span class="gz-row__label">Rotazione</span><div class="gz-fader__rail"><input type="range" min="-180" max="180" step="1" aria-label="Rotazione"></div><span class="gz-row__value"></span></div>
+      <div class="gz-btnrow" id="lcRot"><span class="lbl">Ruota</span><button class="gz-cellbtn" data-rot="-90">−90°</button><button class="gz-cellbtn" data-rot="0">0°</button><button class="gz-cellbtn" data-rot="90">90°</button><button class="gz-cellbtn" data-rot="180">180°</button></div>
+      <div class="gz-btnrow" id="lcPos"><span class="lbl">Centra</span><button class="gz-cellbtn" data-pos="h">Orizz.</button><button class="gz-cellbtn" data-pos="v">Vert.</button><button class="gz-cellbtn" data-pos="hv">Tutto</button></div>
+      <div class="gz-pane__text gz-italic gz-notes">
+        <p>Trascina una cella nell'anteprima per spostarla; le frecce la spostano di un punto, con Maiusc di dieci.</p>
+        <p>Corpo, larghezza e posizione sono in punti della griglia. Con un font bitmap il corpo va a multipli della sua griglia, così i pixel restano netti.</p>
+      </div>
+    </div>
+    <div class="gz-pane__foot"><button class="gz-cellbtn" id="lcNew">+ Nuova</button><button class="gz-cellbtn" id="lcDup">Duplica</button><button class="gz-cellbtn" id="lcUp">Su</button><button class="gz-cellbtn" id="lcDel">Elimina</button></div>
+  </section>
+
+  <section class="gz-pane is-on" id="lpPrev" aria-label="Anteprima">
+    <div class="gz-pane__head"><span>Anteprima</span></div>
+    <div class="lp-stage" id="ledStage"><canvas id="ledCanvas" tabindex="0" aria-label="Anteprima del ledwall"></canvas></div>
+  </section>
+
+  <aside class="gz-pane" id="lpGrid" aria-label="Griglia e punti">
+    <div class="gz-pane__head"><span>Griglia</span></div>
+    <div class="gz-pane__body">
+      <p class="gz-rowhead">formato</p>
+      <div class="gz-fader" data-l="cols"><span class="gz-row__label">Colonne</span><div class="gz-fader__rail"><input type="range" min="4" max="512" step="1" aria-label="Colonne"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-l="rows"><span class="gz-row__label">Righe</span><div class="gz-fader__rail"><input type="range" min="1" max="512" step="1" aria-label="Righe"></div><span class="gz-row__value"></span></div>
+      <label class="gz-row"><span class="gz-row__label">Disposizione</span><span class="gz-select"><select id="lgGrid"><option value="q">Quadrata</option><option value="s">Sfalsata</option><option value="h">Nido d'ape</option></select></span></label>
+      <p class="gz-rowhead">punto</p>
+      <label class="gz-row"><span class="gz-row__label">Forma</span><span class="gz-select"><select id="lgShape"><option value="c">Cerchio</option><option value="s">Quadrato</option><option value="r">Rettangolo</option></select></span></label>
+      <div class="gz-fader" data-l="asp"><span class="gz-row__label">Proporzione</span><div class="gz-fader__rail"><input type="range" min="0.2" max="5" step="0.05" aria-label="Proporzione del punto, larghezza su altezza"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-l="dot"><span class="gz-row__label">Dimensione</span><div class="gz-fader__rail"><input type="range" min="5" max="100" step="1" aria-label="Dimensione del punto"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-l="round"><span class="gz-row__label">Arrotondamento</span><div class="gz-fader__rail"><input type="range" min="0" max="100" step="1" aria-label="Arrotondamento degli angoli"></div><span class="gz-row__value"></span></div>
+      <p class="gz-rowhead">accensione</p>
+      <div class="gz-fader" data-l="thr"><span class="gz-row__label">Soglia</span><div class="gz-fader__rail"><input type="range" min="1" max="99" step="1" aria-label="Soglia di accensione"></div><span class="gz-row__value"></span></div>
+      <div class="gz-checkrow"><label class="gz-check"><input type="checkbox" id="lgGrad">Sfumature</label><label class="gz-check"><input type="checkbox" id="lgOff">Punti spenti</label></div>
+      <div class="gz-fader" data-l="offA"><span class="gz-row__label">Luce dei spenti</span><div class="gz-fader__rail"><input type="range" min="1" max="60" step="1" aria-label="Opacità dei punti spenti"></div><span class="gz-row__value"></span></div>
+      <label class="gz-row"><span class="gz-row__label">Colore</span><input type="color" id="lgColor" aria-label="Colore dei punti accesi"></label>
+      <label class="gz-row"><span class="gz-row__label">Sfondo anteprima</span><span class="gz-select"><select id="lgBg"><option value="k">Nero</option><option value="w">Bianco</option><option value="t">Trasparente</option></select></span></label>
+      <p class="gz-rowhead">esporta</p>
+      <div class="gz-fader" data-l="pitch"><span class="gz-row__label">Passo</span><div class="gz-fader__rail"><input type="range" min="1" max="64" step="1" aria-label="Passo della griglia in pixel"></div><span class="gz-row__value"></span></div>
+      <div class="gz-checkrow"><label class="gz-check"><input type="checkbox" id="lgCrisp">Bordi netti nelle maschere</label></div>
+      <p class="note" id="lgSizes"></p>
+      <div class="gz-pane__text gz-italic gz-notes">
+        <p>Maschera punti: un pixel per ogni punto, bianco acceso e nero spento. Maschera piena: i punti disegnati alla misura del passo, bianchi su nero. PNG: i punti col loro colore su fondo trasparente, con i punti spenti se attivi.</p>
+        <p>Sfumature: i punti a metà si accendono più piccoli, per bordi morbidi. Con la griglia sfalsata le righe dispari sono spostate di mezzo punto; nella maschera punti restano allineate.</p>
+      </div>
+    </div>
+    <div class="gz-pane__foot"><button class="gz-cellbtn" id="lxDots">Maschera punti</button><button class="gz-cellbtn" id="lxFull">Maschera piena</button><button class="gz-cellbtn" id="lxPng">PNG</button></div>
+  </aside>
+</main>
+<datalist id="fontNames"></datalist>
+
 <footer class="gz-bar gz-status">
-  <span><i class="gz-dot gz-dot--off" id="sdot"></i>Elenco</span>
+  <b class="apptitle">PROVA FONT</b>
+  <button class="gz-mode" id="page" aria-label="Cambia pagina">Font</button>
+  <button class="gz-mode" id="mode" aria-label="Cambia vista">Font</button>
   <span id="count" class="gz-italic">caricamento…</span>
   <span class="gz-bar__fill"></span>
-  <span id="ver" class="gz-italic">v8</span>
+  <span id="ver">Jacopo Leccia 261215</span>
+  <button class="gz-theme" id="theme" aria-label="Chiaro o scuro"><span class="gz-dot"></span></button>
 </footer>
+<div class="toast" id="notice" aria-live="polite"></div>
 
 <script>
 {
@@ -211,25 +307,31 @@ const fonts=URW.map(([f,c,up,it,note])=>{
   return {f,c,up:Object.keys(up).map(Number),it:Object.keys(it).map(Number),v:0,src:'urw',css:'URW35 '+f,note,files,lic:'OFL 1.1, AGPL o LPPL',url:GH+'ArtifexSoftware/urw-base35-fonts/tree/master/fonts'};
 });
 
-const S={size:72,count:4,lh:1.15,ls:0,long:17,text:$('#text').value,ratio:1.5,weight:400,italic:false,wrap:false,snap:true,q:'',cat:'',onlyVar:false,onlyWeight:false,sel:'Nimbus Sans',fav:[],view:'font'};
+const S={size:72,count:4,lh:1.15,ls:0,long:17,text:$('#text').value,ratio:1.5,weight:400,italic:false,wrap:false,snap:true,q:'',cat:'',onlyVar:false,onlyWeight:false,sel:'Nimbus Sans',fav:[],view:'font',page:'font'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('provafont')||'{}'))}catch(e){}
 const save=()=>{try{const{q,...k}=S;localStorage.setItem('provafont',JSON.stringify(k))}catch(e){}};
 let fav=new Set(S.fav);
 
 /* Viste: a schermo largo i tre pannelli stanno insieme; stretto, uno alla volta. */
-const VIEWS=[['font','Font','#paneFont'],['set','Impostazioni','#paneSet'],['text','Testo','#paneText']];
+const VIEWS={font:[['font','Font','#paneFont'],['set','Impostazioni','#paneSet'],['text','Testo','#paneText']],led:[['prev','Anteprima','#lpPrev'],['cells','Celle','#lpCells'],['grid','Griglia','#lpGrid']]};
+const LK='provafont-led';
+const L={cols:96,rows:24,grid:'q',shape:'c',asp:1,dot:80,round:30,thr:50,grad:false,off:true,offA:10,color:'#ffffff',pitch:16,crisp:false,bg:'k',cells:[],cur:0,view:'prev'};
+try{Object.assign(L,JSON.parse(localStorage.getItem(LK)||'{}'))}catch(e){}
+const lsave=()=>{try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}};
 function setView(v){
-  if(!VIEWS.some(x=>x[0]===v))v='font';S.view=v;
-  VIEWS.forEach(([k,,sel])=>$(sel).classList.toggle('is-on',k===v));
-  $('#mode').textContent=VIEWS.find(x=>x[0]===v)[1];save();
+  const pg=S.page==='led'?'led':'font',V=VIEWS[pg];
+  if(!V.some(x=>x[0]===v))v=V[0][0];if(pg==='led'){L.view=v;lsave()}else S.view=v;
+  V.forEach(([k,,sel])=>$(sel).classList.toggle('is-on',k===v));
+  $('#mode').textContent=V.find(x=>x[0]===v)[1];save();
+  if(pg==='led'&&window.ledPaint)ledPaint();
 }
-$('#mode').addEventListener('click',()=>{const i=VIEWS.findIndex(x=>x[0]===S.view);setView(VIEWS[(i+1)%VIEWS.length][0])});
+$('#mode').addEventListener('click',()=>{const pg=S.page==='led'?'led':'font',V=VIEWS[pg],c=pg==='led'?L.view:S.view;const i=V.findIndex(x=>x[0]===c);setView(V[(i+1)%V.length][0])});
 const narrow=()=>matchMedia('(max-width:999px)').matches;
 
 const loaded=new Set(),faceCss=document.createElement('style');document.head.appendChild(faceCss);
 function load(F){
   if(F.src==='u'||loaded.has(F))return;loaded.add(F);
-  const link=h=>{const l=document.createElement('link');l.rel='stylesheet';l.href=h;document.head.appendChild(l)};
+  const link=h=>{const l=document.createElement('link');l.rel='stylesheet';l.href=h;l.onload=()=>dispatchEvent(new Event('pf-css'));document.head.appendChild(l)};
   if(F.src==='g'){
     const t=[...F.up.map(w=>'0,'+w),...F.it.map(w=>'1,'+w)].join(';');
     link('https://fonts.googleapis.com/css2?family='+encodeURIComponent(F.f).replace(/%20/g,'+')+':ital,wght@'+t+'&display=swap');
@@ -320,7 +422,7 @@ function render(){
   cur=list();shown=0;$('#rows').innerHTML=cur.length?'':'<p class="none">Nessun font con questi filtri</p>';
   $('#list').classList.toggle('wrap',S.wrap);more();
   const c=cur.length.toLocaleString('it-IT')+' di '+fonts.length.toLocaleString('it-IT')+' font';
-  $('#count').textContent=c;$('#head-count').textContent=cur.length.toLocaleString('it-IT');
+  if(S.page!=='led')$('#count').textContent=c;$('#head-count').textContent=cur.length.toLocaleString('it-IT');
   $('#sizesOut').textContent='Corpi: '+sizes().join(' · ')+' px'+(S.snap?' · i bitmap seguono la loro griglia':'');
 }
 const io=new IntersectionObserver(e=>{if(e[0].isIntersecting)more()},{root:$('#list'),rootMargin:'800px'});
@@ -368,7 +470,7 @@ $('#lDl').addEventListener('click',async e=>{
 });
 
 const fmt={size:v=>v+' px',count:v=>v,lh:v=>(+v).toFixed(2).replace('.',','),ls:v=>(+v).toFixed(3).replace('.',',')+' em',long:v=>v+' px'};
-document.querySelectorAll('.gz-fader').forEach(el=>{
+document.querySelectorAll('.gz-fader[data-k]').forEach(el=>{
   const k=el.dataset.k,inp=el.querySelector('input'),out=el.querySelector('.gz-row__value');
   const paint=()=>{out.textContent=fmt[k](inp.value)};
   inp.value=S[k];paint();
@@ -405,8 +507,255 @@ addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('
 addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('over')});
 addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('over');addFiles(e.dataTransfer.files)});
 
+/* ===== LEDWALL: celle di testo resterizzate su una griglia di punti ===== */
+const newCell=o=>Object.assign({text:'LEDWALL',f:'Nimbus Sans',w:700,it:false,size:16,x:L.cols/2,y:L.rows/2,rot:0,align:'c',box:0,lh:1,ls:0},o);
+if(!L.cells.length)L.cells=[newCell({f:S.sel||'Nimbus Sans',size:Math.max(4,Math.round(L.rows*0.7))})];
+L.cur=Math.min(Math.max(0,L.cur|0),L.cells.length-1);
+const RS={q:1,s:1,h:Math.sqrt(3)/2};
+const geo=()=>{const st=L.grid!=='q',rs=RS[L.grid]||1;return{st,rs,W:L.cols+(st?0.5:0),H:(L.rows-1)*rs+1}};
+const fontOf=c=>fonts.find(x=>x.f===c.f);
+const curCell=()=>L.cells[L.cur];
+function pickW(F,c){
+  const want=c.it&&F.it.length?F.it:(F.up.length?F.up:F.it);
+  const ital=c.it&&F.it.length||!F.up.length;
+  const w=want.reduce((a,b)=>Math.abs(b-c.w)<Math.abs(a-c.w)?b:a,want[0]||400);
+  return{w,ital};
+}
+function fstr(c,px){
+  const F=fontOf(c);let w=c.w,it=c.it;if(F&&F.src!=='u'){const p=pickW(F,c);w=p.w;it=p.ital}
+  const fam=F?`"${F.css}", "Nimbus Sans", sans-serif`:'"Nimbus Sans", sans-serif';
+  return `${it?'italic ':''}${w} ${Math.max(1,px).toFixed(2)}px ${fam}`;
+}
+/* Impaginazione di una cella: righe, a capo sulla larghezza, misure. k = pixel per punto. */
+function cellLayout(ctx,c,k){
+  ctx.font=fstr(c,c.size*k);
+  const ls=c.ls*c.size*k;
+  const mw=s=>{if(!ls)return ctx.measureText(s).width;let w=0;for(const ch of s)w+=ctx.measureText(ch).width+ls;return s.length?w-ls:0};
+  const maxW=c.box>0?c.box*k:Infinity,lines=[];
+  for(const para of String(c.text).split('\n')){
+    if(maxW===Infinity){lines.push(para);continue}
+    let line='';
+    for(const wd of para.split(/(\s+)/)){
+      if(!wd)continue;const t=line+wd;
+      if(line.trim()&&mw(t.trimEnd())>maxW){lines.push(line.trimEnd());line=wd.trimStart()}else line=t;
+    }
+    lines.push(line.trimEnd());
+  }
+  const ws=lines.map(mw),bw=c.box>0?c.box*k:Math.max(k,...ws),lh=c.size*c.lh*k;
+  const m=ctx.measureText('Hg'),asc=m.fontBoundingBoxAscent||m.actualBoundingBoxAscent||c.size*k*.8,desc=m.fontBoundingBoxDescent||m.actualBoundingBoxDescent||c.size*k*.2;
+  return{lines,ws,bw,bh:Math.max(lh,lines.length*lh),lh,ls,base:(lh-asc-desc)/2+asc};
+}
+function drawCell(ctx,c,k){
+  const o=cellLayout(ctx,c,k);
+  ctx.save();ctx.translate(c.x*k,c.y*k);ctx.rotate(c.rot*Math.PI/180);ctx.textBaseline='alphabetic';ctx.textAlign='left';
+  /* inizio riga e linea di base su punti interi: i font bitmap restano netti */
+  const sn=(v,o0)=>Math.round((o0+v)/k)*k-o0;
+  o.lines.forEach((s,i)=>{
+    const lw=o.ws[i];let x=sn(c.align==='l'?-o.bw/2:c.align==='r'?o.bw/2-lw:-lw/2,c.x*k);const y=sn(-o.bh/2+i*o.lh+o.base,c.y*k);
+    if(!o.ls)ctx.fillText(s,x,y);else for(const ch of s){ctx.fillText(ch,x,y);x+=ctx.measureText(ch).width+o.ls}
+  });
+  ctx.restore();
+  return{w:o.bw/k,h:o.bh/k};
+}
+/* Testo disegnato in bianco su nero a più pixel per punto, poi media su ogni punto (tabella delle somme). */
+const RC=document.createElement('canvas');
+function compute(){
+  const g=geo(),SS=Math.max(1,Math.min(8,Math.floor(Math.sqrt(3e6/(g.W*g.H)))));
+  const cw=Math.ceil(g.W*SS),ch=Math.ceil(g.H*SS);RC.width=cw;RC.height=ch;
+  const x=RC.getContext('2d',{willReadFrequently:true});
+  x.fillStyle='#000';x.fillRect(0,0,cw,ch);x.fillStyle='#fff';
+  const boxes=L.cells.map(c=>drawCell(x,c,SS));
+  const d=x.getImageData(0,0,cw,ch).data,sw=cw+1,sat=new Float64Array(sw*(ch+1));
+  for(let yy=0;yy<ch;yy++){let row=0;const a=yy*sw,b=(yy+1)*sw;for(let xx=0;xx<cw;xx++){row+=d[(yy*cw+xx)*4];sat[b+xx+1]=sat[a+xx+1]+row}}
+  const cov=new Float32Array(L.cols*L.rows),cl=(v,m)=>v<0?0:v>m?m:v;
+  for(let j=0;j<L.rows;j++)for(let i=0;i<L.cols;i++){
+    const cx=i+.5+(g.st&&j%2?.5:0),cy=j*g.rs+.5;
+    const x0=cl(Math.round((cx-.5)*SS),cw),x1=cl(Math.round((cx+.5)*SS),cw),y0=cl(Math.round((cy-g.rs/2)*SS),ch),y1=cl(Math.round((cy+g.rs/2)*SS),ch);
+    const a=(x1-x0)*(y1-y0);
+    cov[j*L.cols+i]=a>0?(sat[y1*sw+x1]-sat[y0*sw+x1]-sat[y1*sw+x0]+sat[y0*sw+x0])/(255*a):0;
+  }
+  return{g,cov,boxes};
+}
+const lit=v=>{const t=L.thr/100;return L.grad?(v<0.02?0:Math.min(1,v/t)):(v>=t?1:0)};
+/* Punti: p = pixel per punto. on/off = colori; offA = opacità dei punti spenti (null = niente). */
+function dots(ctx,R,p,on,off,offA){
+  const g=R.g,sz=L.dot/100,asp=L.shape==='s'?1:L.asp;
+  const bw=p*sz*Math.min(1,asp),bh=p*sz*Math.min(1,1/asp),rad=L.shape==='c'?0:L.round/100*Math.min(bw,bh)/2;
+  const add=(pa,cx,cy,s)=>{const w=bw*s,h=bh*s;
+    if(L.shape==='c'){pa.moveTo(cx+w/2,cy);pa.ellipse(cx,cy,w/2,h/2,0,0,Math.PI*2)}
+    else if(rad>0&&pa.roundRect)pa.roundRect(cx-w/2,cy-h/2,w,h,rad*s);else pa.rect(cx-w/2,cy-h/2,w,h)};
+  const pOn=new Path2D(),pOff=new Path2D();
+  for(let j=0;j<L.rows;j++)for(let i=0;i<L.cols;i++){
+    const v=lit(R.cov[j*L.cols+i]),cx=(i+.5+(g.st&&j%2?.5:0))*p,cy=(j*g.rs+.5)*p;
+    if(off&&v<1)add(pOff,cx,cy,1);
+    if(v>0)add(pOn,cx,cy,L.grad?v:1);
+  }
+  if(off){ctx.globalAlpha=offA;ctx.fillStyle=off;ctx.fill(pOff);ctx.globalAlpha=1}
+  ctx.fillStyle=on;ctx.fill(pOn);
+}
+const fullSize=()=>{const g=geo();return[Math.ceil(g.W*L.pitch),Math.ceil(g.H*L.pitch)]};
+
+/* Anteprima */
+const cv=$('#ledCanvas'),stage=$('#ledStage');let R=null,pv={p:1};
+let raf=0;const schedule=()=>{if(raf||S.page!=='led')return;raf=requestAnimationFrame(()=>{raf=0;draw()})};
+const fontAsked=new Set();
+function ensureFonts(){
+  for(const c of L.cells){const F=fontOf(c);if(F)load(F);const f=fstr(c,20),key=f+'|'+c.text;
+    if(fontAsked.has(key))continue;fontAsked.add(key);
+    document.fonts.load(f,c.text||'A').then(r=>{if(r&&r.length)schedule()}).catch(()=>{});}
+}
+addEventListener('pf-css',()=>{fontAsked.clear();schedule()});
+if(document.fonts)document.fonts.addEventListener('loadingdone',schedule);
+function draw(){ensureFonts();R=compute();ledPaint();listCells();ledInfo()}
+function ledPaint(){
+  if(!R||S.page!=='led')return;
+  const g=R.g,r=stage.getBoundingClientRect(),cs=getComputedStyle(stage);
+  const aw=r.width-parseFloat(cs.paddingLeft)*2,ah=r.height-parseFloat(cs.paddingTop)*2;if(aw<4||ah<4)return;
+  const p=Math.min(aw/g.W,ah/g.H),w=g.W*p,h=g.H*p,dpr=devicePixelRatio||1;
+  cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+  if(L.bg==='k'||L.bg==='w'){x.fillStyle=L.bg==='k'?'#000':'#fff';x.fillRect(0,0,w,h)}
+  else{const t=8;for(let yy=0;yy<h;yy+=t)for(let xx=0;xx<w;xx+=t){x.fillStyle=((xx+yy)/t)%2?'#d8d8d8':'#f4f4f4';x.fillRect(xx,yy,t,t)}}
+  dots(x,R,p,L.color,L.off?L.color:null,L.offA/100);
+  const c=curCell(),b=R.boxes[L.cur];
+  if(c&&b&&L.cells.length){x.save();x.globalCompositeOperation='difference';x.strokeStyle='#fff';x.lineWidth=1;x.setLineDash([4,3]);
+    x.translate(c.x*p,c.y*p);x.rotate(c.rot*Math.PI/180);x.strokeRect(-b.w*p/2,-b.h*p/2,b.w*p,b.h*p);x.restore()}
+  pv.p=p;
+}
+window.ledPaint=ledPaint;
+new ResizeObserver(()=>ledPaint()).observe(stage);
+const num=v=>(+v).toLocaleString('it-IT',{maximumFractionDigits:2});
+function ledInfo(){
+  const[w,h]=fullSize(),t=`${L.cols} × ${L.rows} punti · ${w} × ${h} px`;
+  if(S.page==='led')$('#count').textContent=t;
+  const big=w*h>16.7e6||w>16384||h>16384;
+  $('#lgSizes').textContent=`Maschera punti ${L.cols} × ${L.rows} px · piena e PNG ${w} × ${h} px`+(big?' · troppo grande per Safari, abbassa il passo':'');
+  $('#lgSizes').classList.toggle('warn',big);
+}
+function listCells(){
+  $('#lcList').innerHTML=L.cells.map((c,i)=>`<button class="lc-row${i===L.cur?' sel':''}" data-i="${i}"><span>${esc(String(c.text).replace(/\n/g,' / ')||'—')}</span><span>${esc(c.f)}</span><span>${num(c.size)}</span><span>${num(c.rot)}°</span></button>`).join('');
+  $('#lcCount').textContent=L.cells.length;
+}
+$('#lcList').addEventListener('click',e=>{const b=e.target.closest('.lc-row');if(!b)return;L.cur=+b.dataset.i;lsave();fillCell();schedule()});
+
+/* Cursori: valori di cella (data-c) e della griglia (data-l). Il trackpad sopra un cursore lo sposta, 1 px = 1 px. */
+const cFmt={size:v=>{const F=fontOf(curCell()||{});return num(v)+(F&&F.px?` · ${num(v/F.px)}×`:'')},lh:v=>num((+v).toFixed(2)),ls:v=>num((+v).toFixed(2))+' em',box:v=>+v?num(v):'libera',x:num,y:num,rot:v=>num(v)+'°'};
+const lFmt={cols:num,rows:num,asp:v=>num((+v).toFixed(2))+' : 1',dot:v=>v+' %',round:v=>v+' %',thr:v=>v+' %',offA:v=>v+' %',pitch:v=>v+' px'};
+function ranges(){
+  const g=geo(),m=Math.max(L.cols,L.rows);
+  const set=(k,max,min)=>{const i=document.querySelector(`[data-c="${k}"] input`);i.max=max;if(min!=null)i.min=min};
+  set('size',Math.max(8,Math.ceil(m*1.5)));set('box',Math.ceil(g.W*1.5));set('x',g.W);set('y',g.H);
+}
+function fillCell(){
+  const c=curCell();ranges();
+  document.querySelectorAll('#ledMain [data-c]').forEach(el=>{const k=el.dataset.c,i=el.querySelector('input');i.value=c?c[k]:0;el.querySelector('.gz-row__value').textContent=c?cFmt[k](c[k]):''});
+  if(!c)return;
+  if(document.activeElement!==$('#lcText'))$('#lcText').value=c.text;
+  if(document.activeElement!==$('#lcFont'))$('#lcFont').value=c.f;
+  const F=fontOf(c),ws=F&&F.src!=='u'?[...new Set([...F.up,...F.it])].sort((a,b)=>a-b):[100,200,300,400,500,600,700,800,900];
+  $('#lcWeight').innerHTML=ws.map(w=>`<option value="${w}"${w===c.w?' selected':''}>${w}</option>`).join('');
+  if(!ws.includes(c.w))$('#lcWeight').value=String(F?pickW(F,c).w:c.w);
+  $('#lcItalic').checked=c.it;$('#lcAlign').value=c.align;
+  $('#lcUseSel').textContent='Usa '+(S.sel||'il font scelto');
+}
+function fillGrid(){
+  document.querySelectorAll('#ledMain [data-l]').forEach(el=>{const k=el.dataset.l,i=el.querySelector('input');i.value=L[k];el.querySelector('.gz-row__value').textContent=lFmt[k](L[k])});
+  $('#lgGrid').value=L.grid;$('#lgShape').value=L.shape;$('#lgGrad').checked=L.grad;$('#lgOff').checked=L.off;$('#lgColor').value=L.color;$('#lgBg').value=L.bg;$('#lgCrisp').checked=L.crisp;
+  document.querySelector('[data-l="asp"]').classList.toggle('is-off',L.shape==='s');
+  document.querySelector('[data-l="round"]').classList.toggle('is-off',L.shape==='c');
+  document.querySelector('[data-l="offA"]').classList.toggle('is-off',!L.off);
+}
+const snapSize=(c,v)=>{const F=fontOf(c);return F&&F.px&&S.snap?Math.max(F.px,Math.round(v/F.px)*F.px):v};
+document.querySelectorAll('#ledMain [data-c]').forEach(el=>{
+  const k=el.dataset.c,i=el.querySelector('input');
+  i.addEventListener('input',()=>{const c=curCell();if(!c)return;let v=+i.value;if(k==='size'){v=snapSize(c,v);i.value=v}c[k]=v;el.querySelector('.gz-row__value').textContent=cFmt[k](v);lsave();schedule()});
+});
+document.querySelectorAll('#ledMain [data-l]').forEach(el=>{
+  const k=el.dataset.l,i=el.querySelector('input');
+  i.addEventListener('input',()=>{const v=+i.value,o=geo();L[k]=v;
+    if(k==='cols'||k==='rows'){const n=geo();for(const c of L.cells){c.x=Math.round(c.x*n.W/o.W*2)/2;c.y=Math.round(c.y*n.H/o.H*2)/2}fillCell()}
+    el.querySelector('.gz-row__value').textContent=lFmt[k](v);lsave();schedule()});
+});
+document.querySelectorAll('.gz-fader input[type=range]').forEach(i=>{let acc=0;
+  i.addEventListener('wheel',e=>{const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:-e.deltaY;if(!d)return;e.preventDefault();
+    const r=i.getBoundingClientRect(),min=+i.min,max=+i.max,st=+i.step||1;acc+=d/r.width*(max-min);
+    const n=Math.trunc(acc/st);if(!n)return;acc-=n*st;const v=Math.min(max,Math.max(min,+i.value+n*st));if(v===+i.value)return;
+    i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))},{passive:false})});
+
+let tx;$('#lcText').addEventListener('input',e=>{const c=curCell();if(!c)return;c.text=e.target.value;lsave();clearTimeout(tx);tx=setTimeout(schedule,30)});
+function setFont(name){const c=curCell(),F=fonts.find(x=>x.f.toLowerCase()===String(name).trim().toLowerCase());if(!c||!F)return false;
+  c.f=F.f;if(F.src!=='u')c.w=pickW(F,c).w;c.size=snapSize(c,c.size);load(F);lsave();fillCell();schedule();return true}
+$('#lcFont').addEventListener('input',e=>{setFont(e.target.value)});
+$('#lcFont').addEventListener('change',e=>{if(!setFont(e.target.value)){const c=curCell();if(c)e.target.value=c.f;notice('font non trovato')}});
+$('#lcUseSel').addEventListener('click',()=>{if(setFont(S.sel))notice('cella in '+S.sel)});
+$('#lcWeight').addEventListener('change',e=>{const c=curCell();if(!c)return;c.w=+e.target.value;lsave();schedule()});
+$('#lcItalic').addEventListener('change',e=>{const c=curCell();if(!c)return;c.it=e.target.checked;lsave();schedule()});
+$('#lcAlign').addEventListener('change',e=>{const c=curCell();if(!c)return;c.align=e.target.value;lsave();schedule()});
+$('#lcRot').addEventListener('click',e=>{const b=e.target.closest('[data-rot]'),c=curCell();if(!b||!c)return;c.rot=+b.dataset.rot;lsave();fillCell();schedule()});
+$('#lcPos').addEventListener('click',e=>{const b=e.target.closest('[data-pos]'),c=curCell();if(!b||!c)return;const g=geo();
+  if(b.dataset.pos.includes('h'))c.x=g.W/2;if(b.dataset.pos.includes('v'))c.y=g.H/2;lsave();fillCell();schedule()});
+$('#lcNew').addEventListener('click',()=>{const g=geo(),c=curCell();L.cells.push(newCell({text:'TESTO',f:c?c.f:S.sel,w:c?c.w:700,size:c?c.size:Math.max(4,Math.round(L.rows/3)),x:g.W/2,y:g.H/2}));L.cur=L.cells.length-1;lsave();fillCell();schedule();$('#lcText').focus();$('#lcText').select()});
+$('#lcDup').addEventListener('click',()=>{const c=curCell();if(!c)return;L.cells.push({...c,x:c.x+1,y:c.y+1});L.cur=L.cells.length-1;lsave();fillCell();schedule()});
+$('#lcUp').addEventListener('click',()=>{const i=L.cur;if(i<=0)return;[L.cells[i-1],L.cells[i]]=[L.cells[i],L.cells[i-1]];L.cur=i-1;lsave();schedule()});
+$('#lcDel').addEventListener('click',()=>{if(!L.cells.length)return;L.cells.splice(L.cur,1);L.cur=Math.max(0,Math.min(L.cur,L.cells.length-1));lsave();fillCell();schedule()});
+$('#lgGrid').addEventListener('change',e=>{const o=geo();L.grid=e.target.value;const n=geo();for(const c of L.cells)c.y=Math.round(c.y*n.H/o.H*2)/2;lsave();fillCell();schedule()});
+$('#lgShape').addEventListener('change',e=>{L.shape=e.target.value;lsave();fillGrid();schedule()});
+$('#lgGrad').addEventListener('change',e=>{L.grad=e.target.checked;lsave();schedule()});
+$('#lgOff').addEventListener('change',e=>{L.off=e.target.checked;lsave();fillGrid();schedule()});
+$('#lgColor').addEventListener('input',e=>{L.color=e.target.value;lsave();schedule()});
+$('#lgBg').addEventListener('change',e=>{L.bg=e.target.value;lsave();ledPaint()});
+$('#lgCrisp').addEventListener('change',e=>{L.crisp=e.target.checked;lsave()});
+
+/* Trascinare le celle nell'anteprima; frecce per spostare di un punto */
+function hitCell(px,py){
+  for(let i=L.cells.length-1;i>=0;i--){const c=L.cells[i],b=R&&R.boxes[i];if(!b)continue;const a=-c.rot*Math.PI/180,dx=px-c.x,dy=py-c.y;
+    const u=dx*Math.cos(a)-dy*Math.sin(a),v=dx*Math.sin(a)+dy*Math.cos(a);if(Math.abs(u)<=b.w/2+1&&Math.abs(v)<=b.h/2+1)return i}
+  return -1;
+}
+cv.addEventListener('pointerdown',e=>{
+  const r=cv.getBoundingClientRect(),hit=hitCell((e.clientX-r.left)/pv.p,(e.clientY-r.top)/pv.p);cv.focus();
+  if(hit<0)return;if(hit!==L.cur){L.cur=hit;fillCell();schedule()}
+  const c=L.cells[hit],sx=c.x,sy=c.y,x0=e.clientX,y0=e.clientY;cv.setPointerCapture(e.pointerId);cv.classList.add('drag');
+  const mv=ev=>{c.x=Math.round((sx+(ev.clientX-x0)/pv.p)*2)/2;c.y=Math.round((sy+(ev.clientY-y0)/pv.p)*2)/2;
+    for(const k of['x','y']){const el=document.querySelector(`[data-c="${k}"]`);el.querySelector('input').value=c[k];el.querySelector('.gz-row__value').textContent=cFmt[k](c[k])}schedule()};
+  const up=()=>{cv.removeEventListener('pointermove',mv);cv.removeEventListener('pointerup',up);cv.removeEventListener('pointercancel',up);cv.classList.remove('drag');lsave()};
+  cv.addEventListener('pointermove',mv);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+});
+cv.addEventListener('keydown',e=>{const c=curCell(),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!c||!d)return;e.preventDefault();
+  const s=e.shiftKey?10:1;c.x+=d[0]*s;c.y+=d[1]*s;lsave();fillCell();schedule()});
+
+/* Esportazione */
+const slug=()=>{const c=L.cells[0];return 'ledwall'+(c?'-'+String(c.text).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24):'')};
+function saveCanvas(c,name){c.toBlob(b=>{if(!b){notice('immagine troppo grande');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);notice('salvato '+name)},'image/png')}
+const crisp=(x,w,h)=>{const im=x.getImageData(0,0,w,h),d=im.data;for(let k=0;k<d.length;k+=4){const v=d[k]>=128?255:0;d[k]=d[k+1]=d[k+2]=v;d[k+3]=255}x.putImageData(im,0,0)};
+$('#lxDots').addEventListener('click',()=>{const R2=compute(),c=document.createElement('canvas');c.width=L.cols;c.height=L.rows;const x=c.getContext('2d'),im=x.createImageData(L.cols,L.rows);
+  for(let k=0;k<R2.cov.length;k++){let v=lit(R2.cov[k]);if(L.crisp)v=v>=.5?1:0;v=Math.round(v*255);im.data[k*4]=im.data[k*4+1]=im.data[k*4+2]=v;im.data[k*4+3]=255}
+  x.putImageData(im,0,0);saveCanvas(c,`${slug()}-maschera-punti-${L.cols}x${L.rows}.png`)});
+function full(trans){const[w,h]=fullSize();if(w*h>16.7e6||w>16384||h>16384){notice('troppo grande: abbassa il passo');return}
+  const R2=compute(),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  if(trans)dots(x,R2,L.pitch,L.color,L.off?L.color:null,L.offA/100);
+  else{x.fillStyle='#000';x.fillRect(0,0,w,h);dots(x,R2,L.pitch,'#fff',null,0);if(L.crisp)crisp(x,w,h)}
+  saveCanvas(c,`${slug()}-${trans?'trasparente':'maschera'}-${w}x${h}.png`)}
+$('#lxFull').addEventListener('click',()=>full(false));
+$('#lxPng').addEventListener('click',()=>full(true));
+
+function ledFonts(){
+  $('#fontNames').innerHTML=fonts.map(F=>`<option value="${esc(F.f)}">`).join('');
+  fontAsked.clear();if(S.page==='led'){fillCell();schedule()}
+}
+/* Pagine: FONT e LEDWALL, il testo in basso le alterna */
+function setPage(p){
+  S.page=p==='led'?'led':'font';save();
+  $('#fontMain').hidden=S.page==='led';$('#ledMain').hidden=S.page!=='led';
+  $('#page').textContent=S.page==='led'?'Ledwall':'Font';
+  setView(S.page==='led'?L.view:S.view);
+  if(S.page==='led'){fillGrid();fillCell();schedule()}else render();
+}
+$('#page').addEventListener('click',()=>setPage(S.page==='led'?'font':'led'));
+
 if(S.cat==='u'){S.cat='';$('#cat').value=''}
-setView(S.view);render();showLong();
+setPage(S.page);showLong();
 const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
 Promise.allSettled([get('bitmap-fonts.json'),get('extra-fonts.json'),get('google-fonts.json')]).then(([bm,ex,g])=>{
   if(bm.status==='fulfilled')for(const B of bm.value){
@@ -417,9 +766,8 @@ Promise.allSettled([get('bitmap-fonts.json'),get('extra-fonts.json'),get('google
   if(ex.status==='fulfilled')for(const E of ex.value)fonts.push({...E,css:E.src==='px'?'PX '+E.f:E.f});
   if(g.status==='fulfilled')for(const[f,c,up,it,v,gdir,gfiles] of g.value){const F={f,c,up,it,v,src:'g',css:f,gdir,gfiles};if(isPixelG(f)){F.bit=1;if(PIXEL_G[f])F.px=PIXEL_G[f]}fonts.push(F)}
   const ok=[bm,ex,g].every(x=>x.status==='fulfilled');
-  $('#sdot').classList.toggle('gz-dot--off',!ok);
   if(!ok)notice('una parte dell\'elenco non si è caricata');
-  render();showLong();
+  render();showLong();ledFonts();
 });
 
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
