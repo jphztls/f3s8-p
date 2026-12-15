@@ -45,7 +45,7 @@ body.gz{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidde
 .gz-theme:active .gz-dot{background:transparent}
 .toast{position:fixed;left:50%;bottom:calc(var(--bar-height) + 14px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--surface-inverse);color:var(--ink-inverse);padding:0 var(--pad);line-height:var(--row);white-space:nowrap;display:none;z-index:9}
 .toast.is-on{display:block}
-.gz-bar > :not(#count){flex:none}
+.gz-bar > :not(#count):not(.gz-bar__fill){flex:none}
 @media (max-width:999px){.gz-bar #ver,.gz-bar #count{display:none}.gz-bar .gz-mode{margin-left:calc(-1 * var(--space-4) + var(--space-2))}}
 
 /* Ledwall */
@@ -217,9 +217,10 @@ body.over .gz-drop{background:var(--surface-inverse);color:var(--ink-inverse)}
       <div class="gz-checkrow"><label class="gz-check"><input type="checkbox" id="lcItalic">Corsivo</label></div>
       <div class="gz-fader" data-c="size"><span class="gz-row__label">Corpo</span><div class="gz-fader__rail"><input type="range" min="1" max="200" step="1" aria-label="Corpo in punti"></div><span class="gz-row__value"></span></div>
       <div class="gz-fader" data-c="lh"><span class="gz-row__label">Interlinea</span><div class="gz-fader__rail"><input type="range" min="0.5" max="2.5" step="0.05" aria-label="Interlinea"></div><span class="gz-row__value"></span></div>
-      <div class="gz-fader" data-c="ls"><span class="gz-row__label">Spaziatura</span><div class="gz-fader__rail"><input type="range" min="-0.2" max="1" step="0.01" aria-label="Spaziatura lettere"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-c="ls"><span class="gz-row__label">Spaziatura</span><div class="gz-fader__rail"><input type="range" min="-0.5" max="1" step="0.01" aria-label="Spaziatura lettere"></div><span class="gz-row__value"></span></div>
+      <label class="gz-row"><span class="gz-row__label">Direzione</span><span class="gz-select"><select id="lcDir"><option value="h">Righe orizzontali</option><option value="v">Righe verticali</option></select></span></label>
       <label class="gz-row"><span class="gz-row__label">Allineamento</span><span class="gz-select"><select id="lcAlign"><option value="l">A sinistra</option><option value="c">Al centro</option><option value="r">A destra</option></select></span></label>
-      <div class="gz-fader" data-c="box"><span class="gz-row__label">Larghezza a capo</span><div class="gz-fader__rail"><input type="range" min="0" max="200" step="1" aria-label="Larghezza della cella"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-c="box"><span class="gz-row__label" id="lcBoxLbl">Larghezza a capo</span><div class="gz-fader__rail"><input type="range" min="0" max="200" step="1" aria-label="Larghezza della cella"></div><span class="gz-row__value"></span></div>
       <p class="gz-rowhead">posizione</p>
       <div class="gz-fader" data-c="x"><span class="gz-row__label">Centro X</span><div class="gz-fader__rail"><input type="range" min="0" max="128" step="0.5" aria-label="Centro orizzontale"></div><span class="gz-row__value"></span></div>
       <div class="gz-fader" data-c="y"><span class="gz-row__label">Centro Y</span><div class="gz-fader__rail"><input type="range" min="0" max="32" step="0.5" aria-label="Centro verticale"></div><span class="gz-row__value"></span></div>
@@ -228,7 +229,7 @@ body.over .gz-drop{background:var(--surface-inverse);color:var(--ink-inverse)}
       <div class="gz-btnrow" id="lcPos"><span class="lbl">Centra</span><button class="gz-cellbtn" data-pos="h">Orizz.</button><button class="gz-cellbtn" data-pos="v">Vert.</button><button class="gz-cellbtn" data-pos="hv">Tutto</button></div>
       <div class="gz-pane__text gz-italic gz-notes">
         <p>Trascina una cella nell'anteprima per spostarla; le frecce la spostano di un punto, con Maiusc di dieci.</p>
-        <p>Corpo, larghezza e posizione sono in punti della griglia. Con un font bitmap il corpo va a multipli della sua griglia, così i pixel restano netti.</p>
+        <p>Righe verticali: le lettere vanno una sotto l'altra e ogni a capo apre una nuova colonna; l'interlinea è la distanza fra le colonne. Corpo, larghezza e posizione sono in punti della griglia. Con un font bitmap il corpo va a multipli della sua griglia, così i pixel restano netti.</p>
       </div>
     </div>
     <div class="gz-pane__foot"><button class="gz-cellbtn" id="lcNew">+ Nuova</button><button class="gz-cellbtn" id="lcDup">Duplica</button><button class="gz-cellbtn" id="lcUp">Su</button><button class="gz-cellbtn" id="lcDel">Elimina</button></div>
@@ -508,7 +509,7 @@ addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.rem
 addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('over');addFiles(e.dataTransfer.files)});
 
 /* ===== LEDWALL: celle di testo resterizzate su una griglia di punti ===== */
-const newCell=o=>Object.assign({text:'LEDWALL',f:'Nimbus Sans',w:700,it:false,size:16,x:L.cols/2,y:L.rows/2,rot:0,align:'c',box:0,lh:1,ls:0},o);
+const newCell=o=>Object.assign({text:'LEDWALL',f:'Nimbus Sans',w:700,it:false,size:16,x:L.cols/2,y:L.rows/2,rot:0,align:'c',box:0,lh:1,ls:0,dir:'h'},o);
 if(!L.cells.length)L.cells=[newCell({f:S.sel||'Nimbus Sans',size:Math.max(4,Math.round(L.rows*0.7))})];
 L.cur=Math.min(Math.max(0,L.cur|0),L.cells.length-1);
 const RS={q:1,s:1,h:Math.sqrt(3)/2};
@@ -529,6 +530,16 @@ function fstr(c,px){
 /* Impaginazione di una cella: righe, a capo sulla larghezza, misure. k = pixel per punto. */
 function cellLayout(ctx,c,k){
   ctx.font=fstr(c,c.size*k);
+  if(c.dir==='v'){
+    /* righe verticali: lettere una sotto l'altra, colonne da sinistra a destra */
+    const step=Math.max(.1,c.size*k*(1+c.ls)),colW=c.size*c.lh*k,maxH=c.box>0?c.box*k:Infinity,cols=[];
+    for(const para of String(c.text).split('\n')){const ch=[...para];
+      if(maxH===Infinity||!ch.length){cols.push(ch);continue}
+      const per=Math.max(1,Math.floor(maxH/step));for(let i=0;i<ch.length;i+=per)cols.push(ch.slice(i,i+per))}
+    const hs=cols.map(a=>a.length*step),m=ctx.measureText('Hg');
+    const asc=m.fontBoundingBoxAscent||m.actualBoundingBoxAscent||c.size*k*.8,desc=m.fontBoundingBoxDescent||m.actualBoundingBoxDescent||c.size*k*.2;
+    return{v:1,cols,hs,colW,step,bw:Math.max(colW,cols.length*colW),bh:c.box>0?c.box*k:Math.max(k,...hs),base:(step-asc-desc)/2+asc};
+  }
   const ls=c.ls*c.size*k;
   const mw=s=>{if(!ls)return ctx.measureText(s).width;let w=0;for(const ch of s)w+=ctx.measureText(ch).width+ls;return s.length?w-ls:0};
   const maxW=c.box>0?c.box*k:Infinity,lines=[];
@@ -550,6 +561,11 @@ function drawCell(ctx,c,k){
   ctx.save();ctx.translate(c.x*k,c.y*k);ctx.rotate(c.rot*Math.PI/180);ctx.textBaseline='alphabetic';ctx.textAlign='left';
   /* inizio riga e linea di base su punti interi: i font bitmap restano netti */
   const sn=(v,o0)=>Math.round((o0+v)/k)*k-o0;
+  if(o.v){
+    o.cols.forEach((a,j)=>{const cx=-o.bw/2+(j+.5)*o.colW,h=o.hs[j],y0=c.align==='l'?-o.bh/2:c.align==='r'?o.bh/2-h:-h/2;
+      a.forEach((ch,i)=>{const w=ctx.measureText(ch).width;ctx.fillText(ch,sn(cx-w/2,c.x*k),sn(y0+i*o.step+o.base,c.y*k))})});
+    ctx.restore();return{w:o.bw/k,h:o.bh/k};
+  }
   o.lines.forEach((s,i)=>{
     const lw=o.ws[i];let x=sn(c.align==='l'?-o.bw/2:c.align==='r'?o.bw/2-lw:-lw/2,c.x*k);const y=sn(-o.bh/2+i*o.lh+o.base,c.y*k);
     if(!o.ls)ctx.fillText(s,x,y);else for(const ch of s){ctx.fillText(ch,x,y);x+=ctx.measureText(ch).width+o.ls}
@@ -655,7 +671,7 @@ function fillCell(){
   const F=fontOf(c),ws=F&&F.src!=='u'?[...new Set([...F.up,...F.it])].sort((a,b)=>a-b):[100,200,300,400,500,600,700,800,900];
   $('#lcWeight').innerHTML=ws.map(w=>`<option value="${w}"${w===c.w?' selected':''}>${w}</option>`).join('');
   if(!ws.includes(c.w))$('#lcWeight').value=String(F?pickW(F,c).w:c.w);
-  $('#lcItalic').checked=c.it;$('#lcAlign').value=c.align;
+  $('#lcItalic').checked=c.it;$('#lcDir').value=c.dir||'h';alignLabels(c);$('#lcAlign').value=c.align;
   $('#lcUseSel').textContent='Usa '+(S.sel||'il font scelto');
 }
 function fillGrid(){
@@ -690,6 +706,8 @@ $('#lcFont').addEventListener('change',e=>{if(!setFont(e.target.value)){const c=
 $('#lcUseSel').addEventListener('click',()=>{if(setFont(S.sel))notice('cella in '+S.sel)});
 $('#lcWeight').addEventListener('change',e=>{const c=curCell();if(!c)return;c.w=+e.target.value;lsave();schedule()});
 $('#lcItalic').addEventListener('change',e=>{const c=curCell();if(!c)return;c.it=e.target.checked;lsave();schedule()});
+function alignLabels(c){const v=c.dir==='v',o=$('#lcAlign').options;o[0].text=v?'In alto':'A sinistra';o[1].text='Al centro';o[2].text=v?'In basso':'A destra';$('#lcBoxLbl').textContent=v?'Altezza a capo':'Larghezza a capo'}
+$('#lcDir').addEventListener('change',e=>{const c=curCell();if(!c)return;c.dir=e.target.value;alignLabels(c);lsave();schedule()});
 $('#lcAlign').addEventListener('change',e=>{const c=curCell();if(!c)return;c.align=e.target.value;lsave();schedule()});
 $('#lcRot').addEventListener('click',e=>{const b=e.target.closest('[data-rot]'),c=curCell();if(!b||!c)return;c.rot=+b.dataset.rot;lsave();fillCell();schedule()});
 $('#lcPos').addEventListener('click',e=>{const b=e.target.closest('[data-pos]'),c=curCell();if(!b||!c)return;const g=geo();
