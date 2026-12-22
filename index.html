@@ -67,6 +67,44 @@ body.gz{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidde
 #ledMain .gz-row input[type="color"]::-webkit-color-swatch-wrapper{padding:0}
 #ledMain .gz-row input[type="color"]::-webkit-color-swatch{border:0}
 #lgSizes.warn{font-style:normal}
+
+/* Custom */
+@media (min-width:1000px){#cusMain{grid-template-columns:clamp(280px,24vw,400px) minmax(0,1fr) clamp(300px,24vw,380px)}}
+#cusMain .gz-rowhead{text-transform:none}
+#cusMain .gz-row input[type="color"]{grid-column:2/4;width:100%;height:calc(var(--row) - 6px);padding:0;border:var(--border-hairline) solid var(--line);background:none;cursor:pointer}
+#cusMain .gz-row input[type="color"]::-webkit-color-swatch-wrapper{padding:0}
+#cusMain .gz-row input[type="color"]::-webkit-color-swatch{border:0}
+#cpChars{order:1}#cpMain{order:2}#cpSet{order:3}
+#cusMain .gz-pane__foot > .gz-cellbtn{justify-content:flex-start}
+.cu-tabs{gap:var(--space-3)}
+@media (max-width:999px){.cu-tabs{gap:var(--space-2)}}
+.cu-tabs button{flex:none;border:0;background:none;padding:0;height:var(--row);font:inherit;color:inherit;text-transform:uppercase;cursor:pointer}
+.cu-tabs button.on{text-decoration:underline;text-underline-offset:3px}
+.cu-tabs button:hover{background:var(--surface-inverse);color:var(--ink-inverse)}
+.cu-sp{flex:1}
+#cuModeW{display:flex}#cuModeW[hidden]{display:none}
+.cu-view{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+.cu-view canvas{position:absolute;inset:0;display:block;touch-action:none;outline:0}
+.cu-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;pointer-events:none}
+.cu-empty[hidden]{display:none}
+.cu-prev{flex:none;display:flex;flex-direction:column;height:clamp(120px,24%,220px);border-top:var(--border-hairline) solid var(--line)}
+.cu-prev[hidden]{display:none}
+.cu-prevbar{display:flex;flex:none;height:calc(var(--row) + 1px);border-bottom:var(--border-hairline) solid var(--line)}
+.cu-prevbar input{flex:1 1 auto;min-width:0;height:var(--row);padding:0 var(--pad);border:0;background:transparent;color:inherit;font:inherit;outline:0}
+.cu-prevbar .gz-cellbtn{flex:none;padding:0 var(--pad);border-left:var(--border-hairline) solid var(--line)}
+.cu-prevbox{position:relative;flex:1 1 auto;min-height:0}
+.cu-prevbox canvas{position:absolute;inset:0;display:block}
+.cu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));border-bottom:var(--border-hairline) solid var(--line)}
+.cu-cell{position:relative;height:54px;padding:0;border:0;border-right:var(--border-hairline) solid var(--line);border-bottom:var(--border-hairline) solid var(--line);margin:0 -1px -1px 0;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cu-cell canvas{width:36px;height:36px;display:none}
+.cu-cell.has canvas{display:block}
+.cu-cell .cu-ch{font-size:18px;line-height:1}
+.cu-cell.has .cu-ch{position:absolute;left:3px;top:2px;font-size:10px;font-style:italic}
+.cu-cell .cu-n{position:absolute;right:3px;top:2px;font-size:10px;font-style:italic}
+.cu-cell:hover,.cu-cell.sel{background:var(--surface-inverse);color:var(--ink-inverse)}
+.cu-cell:focus{outline:none}
+.gz-btnrow > .cu-arr{flex:none;padding:0 var(--space-3)}
+#cuLetSec[hidden],#cusMain [hidden]{display:none!important}
 .gz-menu{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);width:100%;height:calc(var(--row) + 1px);padding:0 var(--pad);border-bottom:var(--border-hairline) solid var(--line);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 a.gz-cellbtn{color:inherit}
 .gz-menu code{font:inherit;font-family:var(--font-mono);overflow:hidden;text-overflow:ellipsis}
@@ -190,7 +228,7 @@ body.over .gz-drop{background:var(--surface-inverse);color:var(--ink-inverse)}
 
       <p class="gz-rowhead">Filtri</p>
       <label class="gz-row"><span class="gz-row__label">Cerca</span><input type="search" id="q" placeholder="Nome del font" autocomplete="off"></label>
-      <label class="gz-row"><span class="gz-row__label">Mostra</span><span class="gz-select"><select id="cat"><option value="">Tutti</option><option value="b">Bitmap e pixel</option><option value="u8">Per display (u8g2: ESP32, Arduino)</option><option value="x11">Bitmap X11 e terminale</option><option value="urw">URW base35 (Nimbus)</option><option value="fs">Fontsource (fuori da Google)</option><option value="s">Sans serif</option><option value="r">Serif</option><option value="d">Display</option><option value="h">Scrittura</option><option value="m">Monospazio</option><option value="u">I tuoi file</option><option value="fav">Segnati</option></select></span></label>
+      <label class="gz-row"><span class="gz-row__label">Mostra</span><span class="gz-select"><select id="cat"><option value="">Tutti</option><option value="b">Bitmap e pixel</option><option value="u8">Per display (u8g2: ESP32, Arduino)</option><option value="x11">Bitmap X11 e terminale</option><option value="urw">URW base35 (Nimbus)</option><option value="fs">Fontsource (fuori da Google)</option><option value="s">Sans serif</option><option value="r">Serif</option><option value="d">Display</option><option value="h">Scrittura</option><option value="m">Monospazio</option><option value="c">Custom, fatti da te</option><option value="u">I tuoi file</option><option value="fav">Segnati</option></select></span></label>
       <div class="gz-checkrow"><label class="gz-check"><input type="checkbox" id="onlyVar">Solo variabili</label><label class="gz-check"><input type="checkbox" id="onlyWeight">Solo col peso scelto</label></div>
 
       <p class="gz-rowhead">I tuoi font</p>
@@ -270,6 +308,88 @@ body.over .gz-drop{background:var(--surface-inverse);color:var(--ink-inverse)}
     <div class="gz-pane__foot"><button class="gz-cellbtn" id="lxDots">Maschera punti</button><button class="gz-cellbtn" id="lxFull">Maschera piena</button><button class="gz-cellbtn" id="lxPng">PNG</button></div>
   </aside>
 </main>
+<main class="gz-panes" id="cusMain" hidden>
+  <section class="gz-pane" id="cpChars" aria-label="Caratteri">
+    <div class="gz-pane__head"><span>Caratteri</span><span class="gz-italic" id="cuCount"></span></div>
+    <div class="gz-pane__body">
+      <div id="cuGrid" class="cu-grid"></div>
+      <div class="gz-pane__text gz-italic gz-notes">
+        <p>Scegli una lettera, poi fai clic sulla sua forma nella foto: passa da sola alla lettera successiva. Se una forma non è stata trovata o è spezzata, trascina un rettangolo intorno. Un tasto della tastiera salta a quella lettera.</p>
+        <p>Variante sì: la forma si aggiunge alla lettera invece di sostituirla; nel testo le varianti si alternano.</p>
+      </div>
+    </div>
+    <div class="gz-pane__foot"><button class="gz-cellbtn" id="cuVar" aria-pressed="false">Variante: no</button><button class="gz-cellbtn" id="cuDelG">Togli</button></div>
+  </section>
+
+  <section class="gz-pane is-on" id="cpMain" aria-label="Foto e lettere">
+    <div class="gz-pane__head cu-tabs" id="cuTabs"><button data-tab="src">Foto</button><button data-tab="let">Lettera</button><button data-tab="comp">Componi</button><span class="cu-sp"></span><span id="cuModeW" class="cu-tabs"><button data-mode="fix">Raddrizza</button><button data-mode="asg">Assegna</button></span></div>
+    <div class="cu-view" id="cuView"><canvas id="cuCanvas" tabindex="0" aria-label="Foto delle lettere"></canvas><p class="cu-empty gz-italic" id="cuEmpty">Aggiungi la foto delle tue lettere con + Foto, a destra</p></div>
+    <div class="cu-prev" id="cuPrevW">
+      <div class="cu-prevbar"><input type="text" id="cuPrevText" aria-label="Testo di prova" spellcheck="false"><button class="gz-cellbtn" id="cuRender" title="Resa dell'anteprima">Raster</button></div>
+      <div class="cu-prevbox" id="cuPrevBox"><canvas id="cuPrev" aria-label="Anteprima del font"></canvas></div>
+    </div>
+  </section>
+
+  <aside class="gz-pane" id="cpSet" aria-label="Impostazioni del font">
+    <div class="gz-pane__head"><span id="cuSetHead">Impostazioni</span></div>
+    <div class="gz-pane__body" id="cuSetA">
+      <p class="gz-rowhead">progetto</p>
+      <label class="gz-row"><span class="gz-row__label">Nome</span><input type="text" id="cuName" spellcheck="false" autocomplete="off"></label>
+      <label class="gz-row"><span class="gz-row__label">Apri</span><span class="gz-select"><select id="cuProj"></select></span></label>
+      <div class="gz-btnrow"><button class="gz-cellbtn" id="cuNewP">+ Nuovo</button><button class="gz-cellbtn" id="cuDelP">Elimina</button></div>
+      <p class="gz-rowhead">foto</p>
+      <div class="gz-btnrow"><button class="gz-cellbtn cu-arr" id="cuPrevS">‹</button><span id="cuSrcN">nessuna foto</span><button class="gz-cellbtn cu-arr" id="cuNextS">›</button></div>
+      <div class="gz-btnrow"><button class="gz-cellbtn" id="cuAdd">+ Foto</button><button class="gz-cellbtn" id="cuRot">Ruota</button><button class="gz-cellbtn" id="cuDelS">Elimina foto</button></div>
+      <p class="gz-rowhead">pulizia</p>
+      <div class="gz-fader" data-u="thr"><span class="gz-row__label">Soglia</span><div class="gz-fader__rail"><input type="range" min="1" max="254" step="1" aria-label="Soglia del bianco e nero"></div><span class="gz-row__value"></span></div>
+      <div class="gz-checkrow"><label class="gz-check"><input type="checkbox" id="cuLight">Uniforma la luce</label></div>
+      <div class="gz-fader" data-u="clean"><span class="gz-row__label">Togli puntini</span><div class="gz-fader__rail"><input type="range" min="0" max="400" step="1" aria-label="Area minima delle forme"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-u="bold"><span class="gz-row__label">Spessore</span><div class="gz-fader__rail"><input type="range" min="-3" max="3" step="1" aria-label="Spessore del tratto"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-u="merge"><span class="gz-row__label">Unisci parti</span><div class="gz-fader__rail"><input type="range" min="0" max="80" step="1" aria-label="Distanza per unire le parti di una lettera"></div><span class="gz-row__value"></span></div>
+      <p class="gz-rowhead">vettore e spaziatura</p>
+      <div class="gz-fader" data-u="simp"><span class="gz-row__label">Semplificazione</span><div class="gz-fader__rail"><input type="range" min="0.3" max="5" step="0.1" aria-label="Semplificazione delle curve"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-u="side"><span class="gz-row__label">Spaziatura</span><div class="gz-fader__rail"><input type="range" min="-100" max="300" step="1" aria-label="Spazio ai lati di ogni lettera"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-u="space"><span class="gz-row__label">Spazio</span><div class="gz-fader__rail"><input type="range" min="80" max="900" step="1" aria-label="Larghezza dello spazio"></div><span class="gz-row__value"></span></div>
+      <div id="cuLetSec">
+        <p class="gz-rowhead" id="cuLetHead">lettera</p>
+        <div class="gz-fader" data-g="dy"><span class="gz-row__label">Linea di base</span><div class="gz-fader__rail"><input type="range" min="-400" max="400" step="1" aria-label="Spostamento verticale della lettera"></div><span class="gz-row__value"></span></div>
+        <div class="gz-fader" data-g="lsb"><span class="gz-row__label">Spazio a sinistra</span><div class="gz-fader__rail"><input type="range" min="-300" max="300" step="1" aria-label="Spazio in più a sinistra"></div><span class="gz-row__value"></span></div>
+        <div class="gz-fader" data-g="rsb"><span class="gz-row__label">Spazio a destra</span><div class="gz-fader__rail"><input type="range" min="-300" max="300" step="1" aria-label="Spazio in più a destra"></div><span class="gz-row__value"></span></div>
+        <div class="gz-btnrow"><button class="gz-cellbtn cu-arr" id="cuVarP">‹</button><span id="cuVarN">—</span><button class="gz-cellbtn cu-arr" id="cuVarNx">›</button></div>
+      </div>
+      <div class="gz-pane__text gz-italic gz-notes">
+        <p>Raddrizza: trascina i 4 angoli sui bordi del foglio, poi passa ad Assegna. Conviene raddrizzare prima di assegnare: se cambi gli angoli dopo, le caselle si spostano.</p>
+        <p>Rotella o due dita: sposti la foto; con Cmd o pizzicando: ingrandisci. Spazio e trascina: sposti.</p>
+        <p>Il font si salva da solo nel browser e compare fra i font nella categoria Custom. Lo zip contiene il font, le foto e il progetto, da riaprire con Apri zip.</p>
+      </div>
+    </div>
+    <div class="gz-pane__body" id="cuSetB" hidden>
+      <div class="lc-head"><span>testo</span><span></span><span>corpo</span><span>rot.</span></div>
+      <div id="ccList"></div>
+      <p class="gz-rowhead">cella scelta</p>
+      <div class="gz-free-wrap"><textarea class="gz-free" id="ccText" rows="3" aria-label="Testo della cella"></textarea></div>
+      <div class="gz-fader" data-cc="size"><span class="gz-row__label">Corpo</span><div class="gz-fader__rail"><input type="range" min="8" max="1200" step="1" aria-label="Corpo in pixel"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-cc="lh"><span class="gz-row__label">Interlinea</span><div class="gz-fader__rail"><input type="range" min="0.5" max="2.5" step="0.05" aria-label="Interlinea"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-cc="ls"><span class="gz-row__label">Spaziatura</span><div class="gz-fader__rail"><input type="range" min="-0.5" max="1" step="0.01" aria-label="Spaziatura lettere"></div><span class="gz-row__value"></span></div>
+      <label class="gz-row"><span class="gz-row__label">Direzione</span><span class="gz-select"><select id="ccDir"><option value="h">Righe orizzontali</option><option value="v">Righe verticali</option></select></span></label>
+      <label class="gz-row"><span class="gz-row__label">Allineamento</span><span class="gz-select"><select id="ccAlign"><option value="l">A sinistra</option><option value="c">Al centro</option><option value="r">A destra</option></select></span></label>
+      <div class="gz-fader" data-cc="x"><span class="gz-row__label">Centro X</span><div class="gz-fader__rail"><input type="range" min="0" max="1600" step="1" aria-label="Centro orizzontale"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-cc="y"><span class="gz-row__label">Centro Y</span><div class="gz-fader__rail"><input type="range" min="0" max="600" step="1" aria-label="Centro verticale"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-cc="rot"><span class="gz-row__label">Rotazione</span><div class="gz-fader__rail"><input type="range" min="-180" max="180" step="1" aria-label="Rotazione"></div><span class="gz-row__value"></span></div>
+      <p class="gz-rowhead">immagine</p>
+      <div class="gz-fader" data-ci="w"><span class="gz-row__label">Larghezza</span><div class="gz-fader__rail"><input type="range" min="64" max="6000" step="8" aria-label="Larghezza dell'immagine"></div><span class="gz-row__value"></span></div>
+      <div class="gz-fader" data-ci="h"><span class="gz-row__label">Altezza</span><div class="gz-fader__rail"><input type="range" min="64" max="6000" step="8" aria-label="Altezza dell'immagine"></div><span class="gz-row__value"></span></div>
+      <label class="gz-row"><span class="gz-row__label">Colore</span><input type="color" id="ccColor" aria-label="Colore dell'inchiostro"></label>
+      <label class="gz-row"><span class="gz-row__label">Resa</span><span class="gz-select"><select id="ccMode"><option value="r">Raster, il tratto della foto</option><option value="v">Vettoriale, i contorni del font</option></select></span></label>
+      <label class="gz-row"><span class="gz-row__label">Sfondo anteprima</span><span class="gz-select"><select id="ccBg"><option value="w">Bianco</option><option value="k">Nero</option><option value="t">Trasparente</option></select></span></label>
+      <div class="gz-pane__text gz-italic gz-notes"><p>Trascina le celle nell'anteprima, le frecce le spostano di un pixel (Maiusc dieci). Il PNG ha lo sfondo trasparente.</p></div>
+    </div>
+    <div class="gz-pane__foot" id="cuFootA"><button class="gz-cellbtn" id="cuTtf">Scarica TTF</button><button class="gz-cellbtn" id="cuZip">Salva zip</button><button class="gz-cellbtn" id="cuOpen">Apri zip</button></div>
+    <div class="gz-pane__foot" id="cuFootB" hidden><button class="gz-cellbtn" id="ccNew">+ Cella</button><button class="gz-cellbtn" id="ccDel">Elimina</button><button class="gz-cellbtn" id="ccPng">PNG</button></div>
+  </aside>
+</main>
+<input type="file" id="cuFile" accept="image/*" multiple hidden>
+<input type="file" id="cuZipIn" accept=".zip,application/zip" hidden>
 <datalist id="fontNames"></datalist>
 
 <footer class="gz-bar gz-status">
@@ -287,8 +407,8 @@ body.over .gz-drop{background:var(--surface-inverse);color:var(--ink-inverse)}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CAT={s:'Sans serif',r:'Serif',d:'Display',h:'Scrittura',m:'Monospazio',u:'File tuo'};
-const SRC={g:'Google Fonts',fs:'Fontsource',urw:'URW base35',u8g2:'u8g2 · display',x11:'Bitmap X11',px:'Pixel',u:'File tuo'};
+const CAT={s:'Sans serif',r:'Serif',d:'Display',h:'Scrittura',m:'Monospazio',u:'File tuo',c:'Custom'};
+const SRC={c:'Custom',g:'Google Fonts',fs:'Fontsource',urw:'URW base35',u8g2:'u8g2 · display',x11:'Bitmap X11',px:'Pixel',u:'File tuo'};
 const GH='https://github.com/';
 const PIXEL_G={'Press Start 2P':8,'Silkscreen':8,'DotGothic16':16,'VT323':0,'Pixelify Sans':0,'Tiny5':0,'Micro 5':0,'Micro 5 Charted':0,'Bytesized':0,'Coral Pixels':0,'Doto':0,'Handjet':0,'Rubik Pixels':0,'Sixtyfour':0,'Sixtyfour Convergence':0,'Workbench':0};
 const isPixelG=f=>f in PIXEL_G||/^(Bitcount|Jersey \d|Jacquard)/.test(f);
@@ -314,24 +434,26 @@ const save=()=>{try{const{q,...k}=S;localStorage.setItem('provafont',JSON.string
 let fav=new Set(S.fav);
 
 /* Viste: a schermo largo i tre pannelli stanno insieme; stretto, uno alla volta. */
-const VIEWS={font:[['font','Font','#paneFont'],['set','Impostazioni','#paneSet'],['text','Testo','#paneText']],led:[['prev','Anteprima','#lpPrev'],['cells','Celle','#lpCells'],['grid','Griglia','#lpGrid']]};
+const VIEWS={font:[['font','Font','#paneFont'],['set','Impostazioni','#paneSet'],['text','Testo','#paneText']],led:[['prev','Anteprima','#lpPrev'],['cells','Celle','#lpCells'],['grid','Griglia','#lpGrid']],cus:[['main','Foto','#cpMain'],['chars','Caratteri','#cpChars'],['set','Impostazioni','#cpSet']]};
 const LK='provafont-led';
 const L={cols:96,rows:24,grid:'q',shape:'c',asp:1,dot:80,round:30,thr:50,grad:false,off:true,offA:10,color:'#ffffff',pitch:16,crisp:false,bg:'k',cells:[],cur:0,view:'prev'};
 try{Object.assign(L,JSON.parse(localStorage.getItem(LK)||'{}'))}catch(e){}
 const lsave=()=>{try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}};
+const pgOf=()=>S.page==='led'||S.page==='cus'?S.page:'font';
+const curView=()=>({led:L.view,cus:S.cuView,font:S.view})[pgOf()];
 function setView(v){
-  const pg=S.page==='led'?'led':'font',V=VIEWS[pg];
-  if(!V.some(x=>x[0]===v))v=V[0][0];if(pg==='led'){L.view=v;lsave()}else S.view=v;
+  const pg=pgOf(),V=VIEWS[pg];
+  if(!V.some(x=>x[0]===v))v=V[0][0];if(pg==='led'){L.view=v;lsave()}else if(pg==='cus')S.cuView=v;else S.view=v;
   V.forEach(([k,,sel])=>$(sel).classList.toggle('is-on',k===v));
   $('#mode').textContent=V.find(x=>x[0]===v)[1];save();
   if(pg==='led'&&window.ledPaint)ledPaint();
 }
-$('#mode').addEventListener('click',()=>{const pg=S.page==='led'?'led':'font',V=VIEWS[pg],c=pg==='led'?L.view:S.view;const i=V.findIndex(x=>x[0]===c);setView(V[(i+1)%V.length][0])});
+$('#mode').addEventListener('click',()=>{const pg=pgOf(),V=VIEWS[pg],c=curView();const i=V.findIndex(x=>x[0]===c);setView(V[(i+1)%V.length][0])});
 const narrow=()=>matchMedia('(max-width:999px)').matches;
 
 const loaded=new Set(),faceCss=document.createElement('style');document.head.appendChild(faceCss);
 function load(F){
-  if(F.src==='u'||loaded.has(F))return;loaded.add(F);
+  if(F.src==='u'||F.src==='c'||loaded.has(F))return;loaded.add(F);
   const link=h=>{const l=document.createElement('link');l.rel='stylesheet';l.href=h;l.onload=()=>dispatchEvent(new Event('pf-css'));document.head.appendChild(l)};
   if(F.src==='g'){
     const t=[...F.up.map(w=>'0,'+w),...F.it.map(w=>'1,'+w)].join(';');
@@ -368,7 +490,8 @@ function dlList(F){
   if(F.src==='g'){
     if(F.gfiles)L=F.gfiles.map(f=>[gLabel(f),RAW+'google/fonts/main/'+enc(F.gdir+'/'+f)]);
     else L=[['Zip con i TTF','https://api.fontsource.org/v1/download/'+F.f.toLowerCase().replace(/[^a-z0-9]+/g,'-')]];
-  }else if(F.dl)L=F.dl;
+  }else if(F.src==='c')L=F.url?[['TTF',F.url]]:[];
+  else if(F.dl)L=F.dl;
   else if(F.src==='urw')L=Object.entries(F.files).map(([k,u])=>{const n=u.split('/').pop().replace('.woff2','');return[n.split('-').pop().replace(/([a-z])([A-Z])/g,'$1 $2'),RAW+'ArtifexSoftware/urw-base35-fonts/master/fonts/'+n+'.otf']});
   else if(F.src==='u8g2'||F.src==='x11'){
     L=Object.entries(F.files).map(([k,u])=>{const b=parseInt(k)>=700,i=k.endsWith('i');return['TTF '+((b?'Bold':'Regular')+(i?' Italic':'')).replace('Regular Italic','Italic'),'ttf/'+u.split('/').pop().replace('.woff2','.ttf')]});
@@ -433,7 +556,7 @@ function showLong(){
   const F=fonts.find(x=>x.f===S.sel)||fonts[0];if(!F)return;load(F);
   const p=pick(F),it=p.ital?'italic':'normal';
   $('#lName').textContent=F.f;
-  const lic=F.src==='g'?'licenza libera':F.src==='urw'?F.lic+' · '+F.note:F.src==='u'?'controlla la licenza':F.lic?F.lic:'licenza dell\'autore, vedi la fonte';
+  const lic=F.src==='c'?'font fatto da te in Custom':F.src==='g'?'licenza libera':F.src==='urw'?F.lic+' · '+F.note:F.src==='u'?'controlla la licenza':F.lic?F.lic:'licenza dell\'autore, vedi la fonte';
   const kind=F.src==='u8g2'||F.src==='x11'?'Bitmap':F.src==='u'?'':CAT[F.c];
   $('#lMeta').textContent=[SRC[F.src],kind,lic,F.px?'griglia '+F.px+' px':'',S.italic&&!F.it.length?'nessun corsivo':''].filter(Boolean).join(' · ');
   const L=dlList(F),pg=pageLink(F);
@@ -763,14 +886,17 @@ function ledFonts(){
   fontAsked.clear();if(S.page==='led'){fillCell();schedule()}
 }
 /* Pagine: FONT e LEDWALL, il testo in basso le alterna */
+/* Pagine: FONT, LEDWALL, CUSTOM; il testo in basso le alterna */
+const PAGES=[['font','Font'],['led','Ledwall'],['cus','Custom']];
 function setPage(p){
-  S.page=p==='led'?'led':'font';save();
-  $('#fontMain').hidden=S.page==='led';$('#ledMain').hidden=S.page!=='led';
-  $('#page').textContent=S.page==='led'?'Ledwall':'Font';
-  setView(S.page==='led'?L.view:S.view);
-  if(S.page==='led'){fillGrid();fillCell();schedule()}else render();
+  S.page=PAGES.some(x=>x[0]===p)?p:'font';save();
+  $('#fontMain').hidden=S.page!=='font';$('#ledMain').hidden=S.page!=='led';$('#cusMain').hidden=S.page!=='cus';
+  $('#page').textContent=PAGES.find(x=>x[0]===S.page)[1];
+  setView(curView());
+  if(S.page==='led'){fillGrid();fillCell();schedule()}else if(S.page==='cus'){if(window.CU)CU.show()}else render();
 }
-$('#page').addEventListener('click',()=>setPage(S.page==='led'?'font':'led'));
+$('#page').addEventListener('click',()=>{const i=PAGES.findIndex(x=>x[0]===S.page);setPage(PAGES[(i+1)%PAGES.length][0])});
+window.PF={$,esc,notice,S,save,fonts,narrow,setView,fontsChanged:()=>{if(S.page==='font'){render();showLong()}ledFonts()}};
 
 if(S.cat==='u'){S.cat='';$('#cat').value=''}
 setPage(S.page);showLong();
@@ -795,5 +921,6 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
 }
 }
 </script>
+<script src="custom.js"></script>
 </body>
 </html>
